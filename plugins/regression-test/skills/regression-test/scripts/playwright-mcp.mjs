@@ -64,6 +64,8 @@ export function createRelay(url, { write, log = (text) => process.stderr.write(t
   let initialize;
   let listening = false;
   let closed = false;
+  // Messages wait until the initialize POST has returned the session id they must carry.
+  let opened = Promise.resolve();
 
   const headers = () => ({
     "content-type": "application/json",
@@ -134,7 +136,13 @@ export function createRelay(url, { write, log = (text) => process.stderr.write(t
       return;
     }
     const isRequest = message.method !== undefined && message.id !== undefined;
-    if (message.method === "initialize") initialize = message;
+    let release = () => {};
+    if (message.method === "initialize") {
+      initialize = message;
+      opened = new Promise((resolve) => (release = resolve));
+    } else {
+      await opened;
+    }
     try {
       let response = await post(message);
       if (response.status === 404 && sessionId && initialize && message.method !== "initialize") {
@@ -143,7 +151,10 @@ export function createRelay(url, { write, log = (text) => process.stderr.write(t
         await reinitialize();
         response = await post(message);
       }
-      if (message.method === "initialize") sessionId = response.headers.get("mcp-session-id") ?? undefined;
+      if (message.method === "initialize") {
+        sessionId = response.headers.get("mcp-session-id") ?? undefined;
+        release();
+      }
       if (!response.ok) {
         const text = await response.text().catch(() => "");
         throw new Error(`HTTP ${response.status}${text ? `: ${text.slice(0, 200)}` : ""}`);
@@ -159,6 +170,8 @@ export function createRelay(url, { write, log = (text) => process.stderr.write(t
           error: { code: -32000, message: `shared Playwright MCP at ${url} failed: ${error.message}` },
         });
       }
+    } finally {
+      release();
     }
   }
 

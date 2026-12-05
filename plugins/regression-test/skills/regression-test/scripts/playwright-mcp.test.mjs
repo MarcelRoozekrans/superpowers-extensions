@@ -76,6 +76,23 @@ test("initialize stores the session id and protocol version and later requests s
   assert.equal(last.headers["mcp-protocol-version"], "2025-06-18");
 });
 
+test("a message sent before initialize has answered waits for the session id", async () => {
+  let answerInit;
+  const { relay, calls } = relayWith(({ body, method }) => {
+    if (method === "GET") return new Response(null, { status: 405 });
+    if (body.method === "initialize") return new Promise((resolve) => (answerInit = () => resolve(json(initResult, { "mcp-session-id": "s1" }))));
+    return new Response(null, { status: 202 });
+  });
+  const init = relay.send(JSON.stringify(initialize));
+  const note = relay.send(JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }));
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(calls.length, 1);
+  answerInit();
+  await Promise.all([init, note]);
+  assert.equal(calls[1].body.method, "notifications/initialized");
+  assert.equal(calls[1].headers["mcp-session-id"], "s1");
+});
+
 test("server requests on a POST stream, such as roots/list, reach the client and its answer goes back", async () => {
   const rootsRequest = { jsonrpc: "2.0", id: 0, method: "roots/list" };
   const { relay, out, calls } = relayWith(({ body }) => {
