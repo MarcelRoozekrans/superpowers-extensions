@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.34.0](https://github.com/MarcelRoozekrans/superpowers-extensions/compare/superpowers-extensions-v1.33.0...superpowers-extensions-v1.34.0) (2026-12-05)
+
+
+### Features
+
+* **regression-test:** opt-in relay to one shared Playwright MCP over HTTP ([baf7d7d](https://github.com/MarcelRoozekrans/superpowers-extensions/commit/baf7d7db08a89dfdb53a746ac6452e4a836f35f5))
+
 ## [1.33.0](https://github.com/MarcelRoozekrans/superpowers-extensions/compare/superpowers-extensions-v1.32.0...superpowers-extensions-v1.33.0) (2026-11-28)
 
 
