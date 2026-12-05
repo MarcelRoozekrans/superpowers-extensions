@@ -1306,6 +1306,16 @@ claude mcp add playwright -- npx @playwright/mcp@latest --caps=testing --headles
 claude mcp add playwright -- npx @playwright/mcp@latest --caps=testing,pdf,vision
 ```
 
+### Shared Playwright MCP over HTTP (opt-in)
+
+By default the regression-test plugin starts its own Playwright MCP over stdio for each session. On a machine that runs many sessions, set `REGRESSION_TEST_PLAYWRIGHT_URL` to one Playwright MCP served over HTTP instead, for example in the `env` block of `~/.claude/settings.json`:
+
+```json
+{ "env": { "REGRESSION_TEST_PLAYWRIGHT_URL": "http://127.0.0.1:17719/mcp" } }
+```
+
+Start that server with `--caps=testing`, `--isolated`, `--port` and `--host 127.0.0.1`, for example `npx @playwright/mcp@<version> --port 17719 --host 127.0.0.1 --headless --browser chromium --isolated --caps=testing`. Without `--isolated` the server keeps a persistent profile per project root, so a second session in the same project fails with "Browser is already in use". The plugin then starts a small relay per session that forwards stdio to the URL. Each session gets its own MCP session and so its own browser context, and the relay ends it when the session closes. Don't pass `--shared-browser-context`, which lets sessions see each other's pages. The server has no authentication, so bind it to loopback only. Claude Code cannot switch a plugin MCP server between stdio and HTTP, which is why the relay exists.
+
 ### Verify Installation
 
 In Claude Code, the skills should appear when you type `/regression-test`, `/pre-push-review`, `/refactor-analysis`, `/decision-tracker`, `/roslyn-codelens-integration`, `/memorylens-integration`, `/project-orchestration`, `/ui-workflow`, `/ui-design-system`, `/squad`, `/compress-memory`, `/logo-design`, `/context-budget`, `/anti-slop`, `/demo-video`, `/retro`, `/wizard`, `/upstream-issue`, `/architecture-scan`, `/codebase-design`, `/unattended`, or `/ready-check`, or when you ask Claude to perform regression testing, a pre-push review, a refactor impact analysis, decision tracking, .NET code graph analysis, .NET memory profiling, project lifecycle management, UI design contract work, design system generation, to activate your agent team, to compress a memory file, to design or audit a brand mark, to rewrite AI prose tics out of a draft, to record a demo video of a web feature, to run a retro on a session, to write a setup wizard, to report a bug upstream, to find refactor candidates, to design a deeper module interface, to check that work is ready for an unattended run, or to run a queue with no one present.
