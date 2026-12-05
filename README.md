@@ -1314,7 +1314,7 @@ By default the regression-test plugin starts its own Playwright MCP over stdio f
 { "env": { "REGRESSION_TEST_PLAYWRIGHT_URL": "http://127.0.0.1:17719/mcp" } }
 ```
 
-Start that server with `--caps=testing`, `--port` and `--host 127.0.0.1`, for example `npx @playwright/mcp@<version> --port 17719 --host 127.0.0.1 --headless --browser chromium --caps=testing`. The plugin then starts a small relay per session that forwards stdio to the URL. Each session gets its own MCP session and so its own browser context, and the relay ends it when the session closes. Don't pass `--shared-browser-context`, which lets sessions see each other's pages. The server has no authentication, so bind it to loopback only. Claude Code cannot switch a plugin MCP server between stdio and HTTP, which is why the relay exists.
+Start that server with `--caps=testing`, `--isolated`, `--port` and `--host 127.0.0.1`, for example `npx @playwright/mcp@<version> --port 17719 --host 127.0.0.1 --headless --browser chromium --isolated --caps=testing`. Without `--isolated` the server keeps a persistent profile per project root, so a second session in the same project fails with "Browser is already in use". The plugin then starts a small relay per session that forwards stdio to the URL. Each session gets its own MCP session and so its own browser context, and the relay ends it when the session closes. Don't pass `--shared-browser-context`, which lets sessions see each other's pages. The server has no authentication, so bind it to loopback only. Claude Code cannot switch a plugin MCP server between stdio and HTTP, which is why the relay exists.
 
 ### Verify Installation
 

@@ -91,6 +91,7 @@ test("a message sent before initialize has answered waits for the session id", a
   await Promise.all([init, note]);
   assert.equal(calls[1].body.method, "notifications/initialized");
   assert.equal(calls[1].headers["mcp-session-id"], "s1");
+  assert.equal(calls[1].headers["mcp-protocol-version"], "2025-06-18");
 });
 
 test("server requests on a POST stream, such as roots/list, reach the client and its answer goes back", async () => {
@@ -160,6 +161,27 @@ test("after a server restart a 404 starts a new session with the stored initiali
     calls.filter((c) => c.method === "POST").map((c) => c.body.method ?? c.body.id),
     ["initialize", "tools/list", "initialize", "notifications/initialized", "tools/list"],
   );
+});
+
+test("requests in flight during a restart share one new session, which gets its own GET stream", async () => {
+  let restarted = false;
+  let sessions = 0;
+  const { relay, out, calls } = relayWith(({ body, method, headers }) => {
+    if (method === "GET") return new Response(null, { status: 405 });
+    if (body.method === "initialize") return json(initResult, { "mcp-session-id": `s${++sessions}` });
+    if (headers["mcp-session-id"] === "s1" && restarted) return new Response(null, { status: 404 });
+    if (body.id === undefined) return new Response(null, { status: 202 });
+    return json({ jsonrpc: "2.0", id: body.id, result: { session: headers["mcp-session-id"] } });
+  });
+  await relay.send(JSON.stringify(initialize));
+  await relay.send(JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }));
+  restarted = true;
+  await Promise.all([4, 5, 6].map((id) => relay.send(JSON.stringify({ jsonrpc: "2.0", id, method: "tools/list" }))));
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(sessions, 2);
+  for (const id of [4, 5, 6]) assert.deepEqual(out.find((m) => m.id === id).result, { session: "s2" });
+  const gets = calls.filter((c) => c.method === "GET").map((c) => c.headers["mcp-session-id"]);
+  assert.deepEqual(gets, ["s1", "s2"]);
 });
 
 test("close ends the MCP session, so the shared server closes this session's browser context", async () => {

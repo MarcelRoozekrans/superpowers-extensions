@@ -69,10 +69,12 @@ export function createRelay(url, { write, log = (text) => process.stderr.write(t
   let sessionId;
   let protocolVersion;
   let initialize;
-  let listening = false;
+  // The session whose standalone GET stream is open, so a replacement session gets its own.
+  let listeningFor;
   let closed = false;
-  // Messages wait until the initialize POST has returned the session id they must carry.
+  // Messages wait until initialize, or a recovery, has set the session id and protocol version they must carry.
   let opened = Promise.resolve();
+  let recovering;
 
   const headers = () => ({
     "content-type": "application/json",
@@ -106,14 +108,18 @@ export function createRelay(url, { write, log = (text) => process.stderr.write(t
     }
   }
 
+  /** Returns the response and the session the request carried, so a 404 can tell which session was lost. */
   async function post(message) {
-    return fetchImpl(url, { method: "POST", headers: headers(), body: JSON.stringify(message) });
+    const session = sessionId;
+    const response = await fetchImpl(url, { method: "POST", headers: headers(), body: JSON.stringify(message) });
+    return { response, session };
   }
 
   /** The standalone GET stream carries requests the server sends outside a POST, such as roots/list. */
   async function listen() {
-    if (listening || closed || !sessionId) return;
-    listening = true;
+    if (closed || !sessionId || listeningFor === sessionId) return;
+    const session = sessionId;
+    listeningFor = session;
     try {
       const response = await fetchImpl(url, { method: "GET", headers: { ...headers(), accept: "text/event-stream" } });
       if (response.ok) await forward(response);
@@ -121,17 +127,35 @@ export function createRelay(url, { write, log = (text) => process.stderr.write(t
     } catch {
       // The server may not offer the stream; POST responses still carry everything tied to a request.
     } finally {
-      listening = false;
+      if (listeningFor === session) listeningFor = undefined;
     }
   }
 
-  /** A restarted server forgets our session: start a new one with the stored initialize, then retry once. */
+  /** A restarted server forgets our session: start a new one with the stored initialize. */
   async function reinitialize() {
     sessionId = undefined;
-    const response = await post(initialize);
+    const { response } = await post(initialize);
+    if (!response.ok) {
+      await response.body?.cancel();
+      throw new Error(`new session: HTTP ${response.status}`);
+    }
     sessionId = response.headers.get("mcp-session-id") ?? undefined;
     await response.body?.cancel();
-    await (await post({ jsonrpc: "2.0", method: "notifications/initialized" })).body?.cancel();
+    await (await post({ jsonrpc: "2.0", method: "notifications/initialized" })).response.body?.cancel();
+    void listen();
+  }
+
+  /**
+   * Requests in flight during a restart all get 404. They share one recovery; a request whose session was
+   * already replaced just retries with the new one.
+   */
+  function recover(lostSession) {
+    if (recovering) return recovering;
+    if (sessionId !== lostSession) return Promise.resolve();
+    log(`regression-test: ${url} lost the MCP session; starting a new one`);
+    recovering = reinitialize().finally(() => (recovering = undefined));
+    opened = recovering.catch(() => {});
+    return recovering;
   }
 
   async function send(line) {
@@ -151,17 +175,14 @@ export function createRelay(url, { write, log = (text) => process.stderr.write(t
       await opened;
     }
     try {
-      let response = await post(message);
-      if (response.status === 404 && sessionId && initialize && message.method !== "initialize") {
+      let { response, session } = await post(message);
+      if (response.status === 404 && session && initialize && message.method !== "initialize") {
         await response.body?.cancel();
-        log(`regression-test: ${url} lost the MCP session; starting a new one`);
-        await reinitialize();
-        response = await post(message);
+        await recover(session);
+        ({ response } = await post(message));
       }
-      if (message.method === "initialize") {
-        sessionId = response.headers.get("mcp-session-id") ?? undefined;
-        release();
-      }
+      // Queued messages are released in finally, after forward() has read the negotiated protocol version.
+      if (message.method === "initialize") sessionId = response.headers.get("mcp-session-id") ?? undefined;
       if (!response.ok) {
         const text = await response.text().catch(() => "");
         throw new Error(`HTTP ${response.status}${text ? `: ${text.slice(0, 200)}` : ""}`);
