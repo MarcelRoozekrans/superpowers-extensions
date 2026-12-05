@@ -31,7 +31,7 @@ not complete — return to it and retry the tool call. Do not proceed.
 
 This skill requires the **Microsoft Playwright MCP server** (`@playwright/mcp`) with the `--caps=testing` flag, which enables `browser_verify_*` assertion tools and `browser_generate_locator` used in Phase 3b.
 
-**Auto-configured:** When installed via `claude plugin install regression-test`, the `.mcp.json` automatically configures the `playwright` MCP server with `npx @playwright/mcp@latest --caps=testing`. No manual setup needed.
+**Auto-configured:** When installed via `claude plugin install regression-test`, the `.mcp.json` automatically configures the `playwright` MCP server, which runs `npx @playwright/mcp@latest --caps=testing`. No manual setup needed. When `REGRESSION_TEST_PLAYWRIGHT_URL` is set, the plugin connects to that shared Playwright MCP over HTTP instead; the tools are the same.
 
 **Manual install (if not using the plugin):**
 
