@@ -12,7 +12,7 @@
  * The shared server must run with --caps=testing, because the skill needs those tools.
  */
 
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";
 
@@ -20,11 +20,18 @@ export const URL_VAR = "REGRESSION_TEST_PLAYWRIGHT_URL";
 export const STDIO_COMMAND = ["npx", ["@playwright/mcp@latest", "--caps=testing"]];
 const SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"];
 
+/** Forwards a signal. On Windows npx runs under cmd.exe, and killing the shell would leave the server running, so the whole tree goes. */
+export function stopTree(child, signal, platform = process.platform, taskkill = spawnSync) {
+  if (!child?.pid) return;
+  if (platform === "win32") taskkill("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" });
+  else child.kill(signal);
+}
+
 /** Runs a stdio server with stdio passed through, signals forwarded and its exit code as ours. */
 export function launch(command, args) {
   // On Windows `npx` is a .cmd shim that only runs through a shell.
   const child = spawn(command, args, { stdio: "inherit", shell: process.platform === "win32" && command === "npx" });
-  for (const signal of SIGNALS) process.on(signal, () => child.kill(signal));
+  for (const signal of SIGNALS) process.on(signal, () => stopTree(child, signal));
   child.on("error", (error) => {
     process.stderr.write(`regression-test: could not start the Playwright MCP server: ${error.message}\n`);
     process.exit(1);

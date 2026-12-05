@@ -4,7 +4,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { createRelay, sseData, STDIO_COMMAND, URL_VAR } from "./playwright-mcp.mjs";
+import { createRelay, sseData, STDIO_COMMAND, stopTree, URL_VAR } from "./playwright-mcp.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const script = path.join(here, "playwright-mcp.mjs");
@@ -206,4 +206,16 @@ test("launch passes stdio through and exits with the server's exit code", async 
   const code = await new Promise((resolve) => child.on("close", resolve));
   assert.equal(out, "echo:ping");
   assert.equal(code, 3);
+});
+
+test("stopTree ends the whole npx tree on Windows and signals the child elsewhere", () => {
+  const calls = [];
+  const child = { pid: 42, kill: (signal) => calls.push(["kill", signal]) };
+  stopTree(child, "SIGTERM", "win32", (...args) => calls.push(["taskkill", ...args.slice(0, 2)]));
+  stopTree(child, "SIGTERM", "linux");
+  stopTree(undefined, "SIGTERM", "linux");
+  assert.deepEqual(calls, [
+    ["taskkill", "taskkill", ["/pid", "42", "/T", "/F"]],
+    ["kill", "SIGTERM"],
+  ]);
 });
