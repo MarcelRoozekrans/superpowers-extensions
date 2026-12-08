@@ -67,13 +67,15 @@ export async function* sseData(body) {
  * Relays newline-delimited JSON-RPC between a stdio client and a streamable HTTP MCP server.
  * `write(line)` receives each server message as one JSON line. Returns { send, close }.
  */
-export function createRelay(url, { write, log = (text) => process.stderr.write(text + "\n"), fetchImpl = fetch }) {
+export function createRelay(url, { write, log = (text) => process.stderr.write(text + "\n"), fetchImpl = fetch, closeTimeoutMs = 5000 }) {
   let sessionId;
   let protocolVersion;
   let initialize;
   // The session whose standalone GET stream is open, so a replacement session gets its own.
   let listeningFor;
   let closed = false;
+  // Aborts a recovery that is still talking to the server once close has waited long enough.
+  const shutdown = new AbortController();
   // Messages wait until initialize, or a recovery, has set the session id and protocol version they must carry.
   let opened = Promise.resolve();
   let recovering;
@@ -113,9 +115,9 @@ export function createRelay(url, { write, log = (text) => process.stderr.write(t
   }
 
   /** Returns the response and the session the request carried, so a 404 can tell which session was lost. */
-  async function post(message) {
+  async function post(message, signal) {
     const session = sessionId;
-    const response = await fetchImpl(url, { method: "POST", headers: headers(), body: JSON.stringify(message) });
+    const response = await fetchImpl(url, { method: "POST", headers: headers(), body: JSON.stringify(message), signal });
     return { response, session };
   }
 
@@ -139,7 +141,7 @@ export function createRelay(url, { write, log = (text) => process.stderr.write(t
   async function reinitialize() {
     sessionId = undefined;
     lost = true;
-    const { response } = await post(initialize);
+    const { response } = await post(initialize, shutdown.signal);
     if (!response.ok) {
       await response.body?.cancel();
       throw new Error(`new session: HTTP ${response.status}`);
@@ -147,7 +149,7 @@ export function createRelay(url, { write, log = (text) => process.stderr.write(t
     sessionId = response.headers.get("mcp-session-id") ?? undefined;
     lost = false;
     await response.body?.cancel();
-    await (await post({ jsonrpc: "2.0", method: "notifications/initialized" })).response.body?.cancel();
+    await (await post({ jsonrpc: "2.0", method: "notifications/initialized" }, shutdown.signal)).response.body?.cancel();
     void listen();
   }
 
@@ -216,7 +218,12 @@ export function createRelay(url, { write, log = (text) => process.stderr.write(t
   async function close() {
     closed = true;
     // A recovery still running would leave its new session behind: wait for it, then delete that one.
-    await recovering?.catch(() => {});
+    // A stalled recovery is aborted after closeTimeoutMs, so shutdown always reaches the exit.
+    if (recovering) {
+      const deadline = setTimeout(() => shutdown.abort(), closeTimeoutMs);
+      await recovering.catch(() => {});
+      clearTimeout(deadline);
+    }
     if (!sessionId) return;
     try {
       const response = await fetchImpl(url, { method: "DELETE", headers: headers(), signal: AbortSignal.timeout(5000) });

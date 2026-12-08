@@ -227,6 +227,32 @@ test("no new session is started once close has begun", async () => {
   assert.deepEqual(calls.filter((c) => c.method === "DELETE").map((c) => c.headers["mcp-session-id"]), ["s1"]);
 });
 
+test("close aborts a recovery that stalls, so shutdown still finishes", async () => {
+  let restarted = false;
+  const calls = [];
+  const out = [];
+  const fetchImpl = async (url, { method, headers, body, signal }) => {
+    const parsed = body ? JSON.parse(body) : undefined;
+    calls.push({ method, headers, body: parsed });
+    if (method === "GET") return new Response(null, { status: 405 });
+    if (method === "DELETE") return new Response(null, { status: 200 });
+    if (parsed.method === "initialize" && restarted) {
+      return new Promise((_, reject) => signal.addEventListener("abort", () => reject(new Error("aborted"))));
+    }
+    if (parsed.method === "initialize") return json(initResult, { "mcp-session-id": "s1" });
+    if (restarted) return new Response(null, { status: 404 });
+    return new Response(null, { status: 202 });
+  };
+  const relay = createRelay("http://x/mcp", { write: (l) => out.push(JSON.parse(l)), log: () => {}, fetchImpl, closeTimeoutMs: 50 });
+  await relay.send(JSON.stringify(initialize));
+  restarted = true;
+  const sending = relay.send(JSON.stringify({ jsonrpc: "2.0", id: 7, method: "tools/list" }));
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  await relay.close();
+  await sending;
+  assert.ok(out.find((m) => m.id === 7).error);
+});
+
 test("close ends the MCP session, so the shared server closes this session's browser context", async () => {
   const { relay, calls } = relayWith(({ body }) => (body?.method === "initialize" ? json(initResult, { "mcp-session-id": "s1" }) : new Response(null, { status: 202 })));
   await relay.send(JSON.stringify(initialize));
