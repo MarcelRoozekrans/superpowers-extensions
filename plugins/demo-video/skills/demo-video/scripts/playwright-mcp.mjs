@@ -77,6 +77,8 @@ export function createRelay(url, { write, log = (text) => process.stderr.write(t
   // Messages wait until initialize, or a recovery, has set the session id and protocol version they must carry.
   let opened = Promise.resolve();
   let recovering;
+  // Set while the server has forgotten our session and no new one exists yet, so a failed recovery is retried.
+  let lost = false;
 
   const headers = () => ({
     "content-type": "application/json",
@@ -136,12 +138,14 @@ export function createRelay(url, { write, log = (text) => process.stderr.write(t
   /** A restarted server forgets our session: start a new one with the stored initialize. */
   async function reinitialize() {
     sessionId = undefined;
+    lost = true;
     const { response } = await post(initialize);
     if (!response.ok) {
       await response.body?.cancel();
       throw new Error(`new session: HTTP ${response.status}`);
     }
     sessionId = response.headers.get("mcp-session-id") ?? undefined;
+    lost = false;
     await response.body?.cancel();
     await (await post({ jsonrpc: "2.0", method: "notifications/initialized" })).response.body?.cancel();
     void listen();
@@ -153,6 +157,7 @@ export function createRelay(url, { write, log = (text) => process.stderr.write(t
    */
   function recover(lostSession) {
     if (recovering) return recovering;
+    if (closed) return Promise.resolve();
     if (sessionId !== lostSession) return Promise.resolve();
     log(`playwright-mcp: ${url} lost the MCP session; starting a new one`);
     recovering = reinitialize().finally(() => (recovering = undefined));
@@ -177,6 +182,8 @@ export function createRelay(url, { write, log = (text) => process.stderr.write(t
       await opened;
     }
     try {
+      // A recovery that failed earlier left no session: try again before sending.
+      if (lost && initialize && message.method !== "initialize") await recover(undefined);
       let { response, session } = await post(message);
       if (response.status === 404 && session && initialize && message.method !== "initialize") {
         await response.body?.cancel();
@@ -208,6 +215,8 @@ export function createRelay(url, { write, log = (text) => process.stderr.write(t
   /** Ends the MCP session, so the shared server closes this session's browser context. */
   async function close() {
     closed = true;
+    // A recovery still running would leave its new session behind: wait for it, then delete that one.
+    await recovering?.catch(() => {});
     if (!sessionId) return;
     try {
       const response = await fetchImpl(url, { method: "DELETE", headers: headers(), signal: AbortSignal.timeout(5000) });
