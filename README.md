@@ -1308,7 +1308,7 @@ claude mcp add playwright -- npx @playwright/mcp@latest --caps=testing,pdf,visio
 
 ### Shared Playwright MCP over HTTP (opt-in)
 
-By default the regression-test plugin starts its own Playwright MCP over stdio for each session. On a machine that runs many sessions, set `REGRESSION_TEST_PLAYWRIGHT_URL` to one Playwright MCP served over HTTP instead, for example in the `env` block of `~/.claude/settings.json`:
+By default the regression-test and demo-video plugins each start their own Playwright MCP over stdio for each session. On a machine that runs many sessions, set `REGRESSION_TEST_PLAYWRIGHT_URL` to one Playwright MCP served over HTTP instead; both plugins then use it, for example in the `env` block of `~/.claude/settings.json`:
 
 ```json
 { "env": { "REGRESSION_TEST_PLAYWRIGHT_URL": "http://127.0.0.1:17719/mcp" } }

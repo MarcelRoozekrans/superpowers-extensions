@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Starts the Playwright MCP server for the regression-test plugin. Plain Node, no dependencies.
+ * Starts the Playwright MCP server for the regression-test and demo-video plugins. Plain Node, no dependencies.
+ * Each plugin ships its own copy of this file; playwright-mcp.test.mjs in demo-video keeps the copies equal.
  *
  * By default it runs `npx @playwright/mcp@latest --caps=testing` over stdio: stdio is passed through, signals
  * are forwarded and the exit code is the server's.
@@ -9,7 +10,8 @@
  * http://127.0.0.1:17719/mcp, it starts no server. It relays the session's stdio to that shared server
  * instead, so a machine with many sessions runs one Playwright MCP and one browser. Each session gets its own
  * MCP session and so its own browser context; the relay ends that session when stdin closes.
- * The shared server must run with --caps=testing, because the skill needs those tools.
+ * The shared server must run with --caps=testing and --isolated: both plugins need the testing tools, and
+ * without --isolated two sessions in one project share a browser profile and the second fails.
  */
 
 import { spawn, spawnSync } from "node:child_process";
@@ -33,7 +35,7 @@ export function launch(command, args) {
   const child = spawn(command, args, { stdio: "inherit", shell: process.platform === "win32" && command === "npx" });
   for (const signal of SIGNALS) process.on(signal, () => stopTree(child, signal));
   child.on("error", (error) => {
-    process.stderr.write(`regression-test: could not start the Playwright MCP server: ${error.message}\n`);
+    process.stderr.write(`playwright-mcp: could not start the Playwright MCP server: ${error.message}\n`);
     process.exit(1);
   });
   child.on("exit", (code, signal) => process.exit(code ?? (signal ? 1 : 0)));
@@ -97,7 +99,7 @@ export function createRelay(url, { write, log = (text) => process.stderr.write(t
         try {
           emit(JSON.parse(data));
         } catch {
-          log(`regression-test: dropped a non-JSON event from ${url}`);
+          log(`playwright-mcp: dropped a non-JSON event from ${url}`);
         }
       }
     } else if (type.includes("application/json")) {
@@ -152,7 +154,7 @@ export function createRelay(url, { write, log = (text) => process.stderr.write(t
   function recover(lostSession) {
     if (recovering) return recovering;
     if (sessionId !== lostSession) return Promise.resolve();
-    log(`regression-test: ${url} lost the MCP session; starting a new one`);
+    log(`playwright-mcp: ${url} lost the MCP session; starting a new one`);
     recovering = reinitialize().finally(() => (recovering = undefined));
     opened = recovering.catch(() => {});
     return recovering;
@@ -163,7 +165,7 @@ export function createRelay(url, { write, log = (text) => process.stderr.write(t
     try {
       message = JSON.parse(line);
     } catch {
-      log("regression-test: dropped a non-JSON line from the client");
+      log("playwright-mcp: dropped a non-JSON line from the client");
       return;
     }
     const isRequest = message.method !== undefined && message.id !== undefined;
@@ -190,7 +192,7 @@ export function createRelay(url, { write, log = (text) => process.stderr.write(t
       await forward(response);
       if (message.method === "notifications/initialized") void listen();
     } catch (error) {
-      log(`regression-test: shared Playwright MCP at ${url}: ${error.message}`);
+      log(`playwright-mcp: shared Playwright MCP at ${url}: ${error.message}`);
       if (isRequest) {
         emit({
           jsonrpc: "2.0",
