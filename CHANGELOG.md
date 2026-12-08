@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.35.0](https://github.com/MarcelRoozekrans/superpowers-extensions/compare/superpowers-extensions-v1.34.0...superpowers-extensions-v1.35.0) (2026-12-08)
+
+
+### Features
+
+* **demo-video:** use the shared Playwright MCP when REGRESSION_TEST_PLAYWRIGHT_URL is set ([#202](https://github.com/MarcelRoozekrans/superpowers-extensions/issues/202)) ([9654b37](https://github.com/MarcelRoozekrans/superpowers-extensions/commit/9654b375548ffe091609968d75bd6b419f0e4e33))
+
 ## [1.34.0](https://github.com/MarcelRoozekrans/superpowers-extensions/compare/superpowers-extensions-v1.33.0...superpowers-extensions-v1.34.0) (2026-12-05)
 
 
