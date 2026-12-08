@@ -1,6 +1,6 @@
 {
   "playwright": {
-    "command": "npx",
-    "args": ["@playwright/mcp@latest", "--caps=testing"]
+    "command": "node",
+    "args": ["${CLAUDE_PLUGIN_ROOT}/skills/demo-video/scripts/playwright-mcp.mjs"]
   }
 }
