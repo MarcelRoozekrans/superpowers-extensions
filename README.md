@@ -13,7 +13,7 @@ Extension skills for the [superpowers](https://github.com/obra/superpowers) suit
 - **memorylens-integration** -- Superpowers integration for [MemoryLens](https://github.com/MarcelRoozekrans/memorylens-mcp) memory profiling. Enhances `systematic-debugging` with .NET memory snapshot analysis, leak detection, and before/after fix validation. Direct triggers on "memory leak", "OOM", "high GC pressure". Inert on non-.NET projects.
 - **project-orchestration** -- GSD-inspired project lifecycle management for larger multi-session projects. Brownfield codebase mapping, milestone tracking, phase management, session pause/resume, milestone audit, release cycle management, and a `start-next-phase` routing hub that mechanically chains brainstorming → writing-plans → executing-plans for the next non-complete phase.
 - **ui-workflow** -- Frontend design contracts and visual auditing. Generates structured UI design contracts before implementing frontend phases (`ui-phase`) and performs visual audits afterwards (`ui-review`) using a three-layer grading: contract adherence, anti-slop scan, and 5-dimension critique.
-- **ui-design-system** -- Generates a complete design system before frontend implementation. Three modes: **curated** (pick from 84 vendored real-world references — Stripe, Linear, Vercel, Notion, Apple, Figma, Supabase, Cursor, Claude, …), **guided** (7 questions), or **quick** (inline one-liner). Includes 5 hand-tuned OKLch design directions and an anti-slop checklist. Auto-detects Blazor, React, Vue, Astro stacks. Outputs `docs/design/MASTER.md`.
+- **ui-design-system** -- Generates a complete design system before frontend implementation. Three modes: **curated** (pick from 134 vendored real-world references — Stripe, Linear, Vercel, Notion, Apple, Figma, Supabase, Cursor, Claude, …), **guided** (7 questions), or **quick** (inline one-liner). Includes 5 hand-tuned OKLch design directions and an anti-slop checklist. Auto-detects Blazor, React, Vue, Astro stacks. Outputs `docs/design/MASTER.md`.
 - **logo-design** -- Generates brand marks as hand-authored SVG and audits existing ones. Two sub-skills: `logo-concept` draws a mark (or derives the variant set for one that already exists) and `logo-review` audits one across three layers — reproduction hazards, a ten-pattern anti-slop scan, and a five-dimension critique. Ships four mark types (geometric, monogram, wordmark, abstract) and **refuses pictorial, mascot, and illustrative-emblem marks** by design. Reads `docs/design/MASTER.md` for palette and typography when present. Outputs `docs/design/LOGO.md`, seven SVG variants through to a redrawn favicon, a contact sheet, and an eight-file raster icon set exported from those SVGs — recorded `UNRUN` rather than failed when no SVG rasteriser is installed.
 - **context-budget** -- Keeps long sessions cheap. A `UserPromptSubmit` hook measures the session's context size and hands off to a fresh session at a natural break; a `PreToolUse` hook requires an explicit `model` on general-purpose subagent dispatches and denies Fable unless the project allows it. The skill states the suite-wide model rule (Sonnet by default, Opus for marked tasks, retries and the final review, Haiku for lookups) and the fresh-session handoff recipe.
 - **anti-slop** -- Rewrites AI prose tics out of text Claude is about to publish, in English and Dutch: commit messages, PR and issue text, comments, READMEs, docs and release notes. Each language has a pattern catalogue in four families (vocabulary, structure, tone, substance), and every entry pairs a bad example with a plain rewrite. Claude publishes the clean version with no report; on demand it edits a file in place and leaves a diff. A `PreToolUse` hook scans commit, PR, issue and comment text before it goes out and denies the first call that hits an entry.
@@ -760,7 +760,7 @@ The ui-design-system skill generates a complete design system before frontend im
 
 ### Modes
 
-**Curated mode** — Pick a real-world reference from the 84-system vendored catalog (Stripe, Linear, Vercel, Notion, Apple, Figma, Supabase, Cursor, Claude, Cohere, Mistral, Notion, Airbnb, Spotify, and more). The skill loads the reference's `DESIGN.md` (real CSS tokens, fonts, shadow values extracted from production sites), asks 3 adaptation questions, and writes `MASTER.md` with explicit `Inspired by:` attribution and a `Deviations from reference:` section.
+**Curated mode** — Pick a real-world reference from the 134-system vendored catalog (Stripe, Linear, Vercel, Notion, Apple, Figma, Supabase, Cursor, Claude, Cohere, Mistral, Notion, Airbnb, Spotify, and more). The skill loads the reference's `DESIGN.md` (real CSS tokens, fonts, shadow values extracted from production sites), asks 3 adaptation questions, and writes `MASTER.md` with explicit `Inspired by:` attribution and a `Deviations from reference:` section.
 
 - `ui-design-system: like linear`
 - `ui-design-system: based on stripe`
@@ -779,17 +779,17 @@ Before `MASTER.md` is written, every text pair the design system defines (text o
 
 ### Curated catalog
 
-84 real-world design systems vendored from [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) (MIT) and categorized in [`design-systems/INDEX.md`](plugins/ui-design-system/skills/ui-design-system/design-systems/INDEX.md):
+134 real-world design systems vendored from [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) (MIT) and categorized in [`design-systems/INDEX.md`](plugins/ui-design-system/skills/ui-design-system/design-systems/INDEX.md):
 
 | Category | Systems |
 |---|---|
-| **AI / LLM** | claude, cohere, mistral.ai, ollama, x.ai, minimax, together.ai, composio, elevenlabs, runwayml, replicate |
-| **Developer tools** | vercel, cursor, supabase, mongodb, hashicorp, sentry, posthog, sanity, resend, mintlify, opencode.ai, voltagent, warp, ibm, clickhouse, framer, webflow, expo |
-| **SaaS productivity** | linear.app, notion, figma, miro, airtable, cal, intercom, raycast, superhuman, zapier, lovable, shopify, slack |
-| **Consumer / lifestyle** | apple, airbnb, spotify, pinterest, uber, nike, starbucks, theverge, wired, meta, playstation, nintendo-2001 |
-| **Fintech / commerce** | stripe, coinbase, mastercard, revolut, wise, binance, kraken |
-| **Auto / luxury** | tesla, bmw, bmw-m, ferrari, lamborghini, bugatti, renault, spacex |
-| **Enterprise** | nvidia, vodafone, clay, hp, dell-1996 |
+| **AI / LLM** | claude, cohere, mistral.ai, ollama, x.ai, minimax, together.ai, composio, elevenlabs, runwayml, replicate, jobright, anthropic, character, deepseek, gamma, gemini, langchain, midjourney, openai, perplexity, suno, v0 |
+| **Developer tools** | vercel, cursor, supabase, mongodb, hashicorp, sentry, posthog, sanity, resend, mintlify, opencode.ai, voltagent, warp, ibm, clickhouse, framer, webflow, expo, algolia, bitbucket, circleci, docker, gitbook, github, gitlab, huggingface, jenkins, netlify, nuxt, planetscale, prisma, replit, retool, storybook, svelte, tailwindcss, vite |
+| **SaaS productivity** | linear.app, notion, figma, miro, airtable, cal, intercom, raycast, superhuman, zapier, lovable, shopify, slack, arc, basecamp, ghost, loom, mixpanel, monday, sketch, todoist |
+| **Consumer / lifestyle** | apple, airbnb, spotify, pinterest, uber, nike, starbucks, theverge, wired, meta, playstation, nintendo-2001, aljazeera, dji, oura, 1win, dribbble, threads |
+| **Fintech / commerce** | stripe, coinbase, mastercard, revolut, wise, binance, kraken, mercury, nerdwallet, mydealz, chase, paypal, ramp, squareup |
+| **Auto / luxury** | tesla, bmw, bmw-m, ferrari, lamborghini, bugatti, renault, spacex, ysl |
+| **Enterprise** | nvidia, vodafone, clay, hp, dell-1996, oracle, sap, databricks, deloitte, mckinsey, palantir, snowflake |
 
 The catalog auto-refreshes every Monday via [`refresh-design-systems.yml`](.github/workflows/refresh-design-systems.yml) — opens a PR with upstream additions, removals, and edits for human review.
 
@@ -1070,7 +1070,7 @@ instruction/prompt files at the project level.
   agents to invoke skills via the Skill tool. Install
   `obra/superpowers` alongside (it is already a marketplace dependency
   of this repo).
-- **The 84 vendored design systems** under
+- **The 134 vendored design systems** under
   [`plugins/ui-design-system/skills/ui-design-system/design-systems/`](plugins/ui-design-system/skills/ui-design-system/design-systems/)
   travel with each harness — they are plain markdown, every harness
   reads them.
@@ -1399,7 +1399,7 @@ When building or redesigning UI:
 
 ```text
 ui-design-system       → generate design tokens and component patterns (once per project)
-                         curated mode: pick from 84 vendored references (Stripe, Linear, …)
+                         curated mode: pick from 134 vendored references (Stripe, Linear, …)
                          guided mode: 7 questions
                          quick mode: inline one-liner
 logo-design            → brand mark as SVG, from brief to favicon (once per product)
@@ -1558,7 +1558,7 @@ superpowers-extensions/
 │   │           ├── SKILL.md                # curated / guided / quick modes
 │   │           ├── domains/                # SaaS / admin / marketing domain rules
 │   │           ├── stacks/                 # Astro / Blazor / generic-web / React / Vue stack notes
-│   │           └── design-systems/         # 84 vendored real-world DESIGN.md references (MIT)
+│   │           └── design-systems/         # 134 vendored real-world DESIGN.md references (MIT)
 │   │               ├── INDEX.md            # Categorized catalog with vibe one-liners
 │   │               ├── NOTICE.md           # Attribution + refresh instructions
 │   │               ├── stripe/DESIGN.md    # Real CSS tokens from production sites
