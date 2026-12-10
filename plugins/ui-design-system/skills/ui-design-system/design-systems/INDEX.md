@@ -1,6 +1,6 @@
 # Design Systems Catalog — Index
 
-84 vendored design systems organized by category. Each entry points at a
+134 vendored design systems organized by category. Each entry points at a
 `<system>/DESIGN.md` file with a 9-section spec (visual theme, color palette,
 typography, layout, components, motion, imagery, voice, edge cases) extracted
 from real production CSS.
@@ -27,6 +27,17 @@ For attribution and licensing, see [NOTICE.md](NOTICE.md).
 | [runwayml](runwayml/DESIGN.md) | Video-AI, dark editorial |
 | [replicate](replicate/DESIGN.md) | Model marketplace, scientific minimalism |
 | [jobright](jobright/DESIGN.md) | AI job hunting, spring-mint green, condensed display, black pills |
+| [anthropic](anthropic/DESIGN.md) | Printed research journal, warm ivory paper, oat-and-charcoal chrome, collage art for color |
+| [character](character/DESIGN.md) | Signed-out product shell, pale zinc bar, pill actions, washed-out character video |
+| [deepseek](deepseek/DESIGN.md) | Research-lab lobby, pale blue cloud sky over a faint grid, thin Montserrat headline |
+| [gamma](gamma/DESIGN.md) | AI presentations as a sky journey, starry navy night brightening to electric blue |
+| [gemini](gemini/DESIGN.md) | Product shell as the site, white left rail, chat composer front and centre |
+| [langchain](langchain/DESIGN.md) | Quiet control room, blue-black canvas, pale ice text, one frosted button |
+| [midjourney](midjourney/DESIGN.md) | Midnight-indigo sheet in JetBrains Mono, scan-lined ASCII-art wordmark |
+| [openai](openai/DESIGN.md) | Contemporary research library, white spreads, tight OpenAI Sans, color only in imagery |
+| [perplexity](perplexity/DESIGN.md) | App-first answer engine, left rail, one centred question above a white composer |
+| [suno](suno/DESIGN.md) | Listening room with the lights down, near-black canvas, ivory text, color only from music art |
+| [v0](v0/DESIGN.md) | Blank page and a text box, off-white canvas, one centred prompt composer |
 
 ## Developer tools / infrastructure
 
@@ -50,6 +61,25 @@ For attribution and licensing, see [NOTICE.md](NOTICE.md).
 | [framer](framer/DESIGN.md) | Animation-first design tool |
 | [webflow](webflow/DESIGN.md) | Visual web builder |
 | [expo](expo/DESIGN.md) | React Native platform, sky-gradient wash, black CTAs |
+| [algolia](algolia/DESIGN.md) | Search console as brochure, midnight navy bands, tight Sora headlines, electric-blue gradient buttons |
+| [bitbucket](bitbucket/DESIGN.md) | Atlassian product marketing with developer restraint, white pages, tilted product screens |
+| [circleci](circleci/DESIGN.md) | Calm engineering console, cool off-white canvas, navy and slate panels, rounded white cards |
+| [docker](docker/DESIGN.md) | Terminal printed on paper, warm off-white, oat and near-black bands |
+| [gitbook](gitbook/DESIGN.md) | Calm, exact docs software, paper-white pages in a warm stone family |
+| [github](github/DESIGN.md) | Engineering paper, hairline-fenced column, edge-to-edge section rules |
+| [gitlab](gitlab/DESIGN.md) | Engineering console that learned to sell, graphite on cool paper, lavender-tinted greys |
+| [huggingface](huggingface/DESIGN.md) | Tool before brand, pure white, one cool Tailwind grey ramp, code-host density |
+| [jenkins](jenkins/DESIGN.md) | Open-source project docs, plain system type between charcoal bar and cerulean footer, Georgia serif accents |
+| [netlify](netlify/DESIGN.md) | Well-lit studio, warm off-white floor, large white stages with 30px corners |
+| [nuxt](nuxt/DESIGN.md) | Dark-native developer page built from Nuxt UI, near-black panels split by single hairlines |
+| [planetscale](planetscale/DESIGN.md) | Database manual page, monospace 16px everywhere, hierarchy by weight only |
+| [prisma](prisma/DESIGN.md) | Light developer platform, white canvas, paper-grain bands with cyan and yellow glows |
+| [replit](replit/DESIGN.md) | Calm design studio, warm cream canvas, tight-tracked Diatype 400 |
+| [retool](retool/DESIGN.md) | Precise craft done at night, warm charcoal canvas, greenish bone off-white for everything |
+| [storybook](storybook/DESIGN.md) | Midnight-navy long scroll lit by pink, orange and blue radial glows |
+| [svelte](svelte/DESIGN.md) | Well-set technical book, didone serif headlines, Georgia running text |
+| [tailwindcss](tailwindcss/DESIGN.md) | Drawing board, faint hairlines at every baseline and margin on white |
+| [vite](vite/DESIGN.md) | Dark engineered poster, plum-grey hairline cells with tick marks, centred statements |
 
 ## SaaS productivity
 
@@ -68,6 +98,14 @@ For attribution and licensing, see [NOTICE.md](NOTICE.md).
 | [lovable](lovable/DESIGN.md) | AI app-builder, soft pastel |
 | [shopify](shopify/DESIGN.md) | Commerce platform, polaris-green |
 | [slack](slack/DESIGN.md) | Workplace messaging, deep aubergine, cream-lavender gradients |
+| [arc](arc/DESIGN.md) | Farewell letter page, signature-covered color band, one centred headline |
+| [basecamp](basecamp/DESIGN.md) | Well-set memo, tinted paper, no gradients or dashboard collage, plain-spoken copy |
+| [ghost](ghost/DESIGN.md) | Publishing platform as confident magazine, huge tight-tracked Inter, near-black green ink |
+| [loom](loom/DESIGN.md) | Friendly quick video, bright white paper, one cobalt blue, generously rounded surfaces |
+| [mixpanel](mixpanel/DESIGN.md) | Ruled-grid spec sheet, pale off-white canvas divided by 1px hairlines |
+| [monday](monday/DESIGN.md) | Work OS status colors (orange, pink, green, yellow) on a calm marketing canvas |
+| [sketch](sketch/DESIGN.md) | Quiet designer studio, soft grey floors, warm Reckless serif headlines |
+| [todoist](todoist/DESIGN.md) | Quiet room, warm off-white, short Graphik statements in near-black brown |
 
 ## Consumer / lifestyle
 
@@ -89,6 +127,8 @@ For attribution and licensing, see [NOTICE.md](NOTICE.md).
 | [dji](dji/DESIGN.md) | Drone showroom, square studio-photo tiles, engineering-blue pills |
 | [oura](oura/DESIGN.md) | Wellness, warm paper, editorial serif, cream-and-earth palette |
 | [1win](1win/DESIGN.md) | Crypto casino and sportsbook, dense dark game-tile rails, green and blue CTAs |
+| [dribbble](dribbble/DESIGN.md) | Gallery first, white Mona Sans chrome, color left to members' shots |
+| [threads](threads/DESIGN.md) | Reading surface first, three-part white shell, system type, black wordmark |
 
 ## Fintech / commerce
 
@@ -104,6 +144,10 @@ For attribution and licensing, see [NOTICE.md](NOTICE.md).
 | [mercury](mercury/DESIGN.md) | Startup banking, ink-violet night meets pale day, one indigo pill |
 | [nerdwallet](nerdwallet/DESIGN.md) | Personal-finance comparison, deep green and mint ladder, dense tables |
 | [mydealz](mydealz/DESIGN.md) | Deals community, dense card feed, hot/cold vote control |
+| [chase](chase/DESIGN.md) | High-trust consumer banking, two action colors led by Chase Blue |
+| [paypal](paypal/DESIGN.md) | Typography-first posters, PayPal Pro at weight 900 set enormous |
+| [ramp](ramp/DESIGN.md) | Well-kept ledger, white pages, warm stone panels, one regular-weight grotesque |
+| [squareup](squareup/DESIGN.md) | Humanistic commerce, high-contrast display serif over real-merchant photography |
 
 ## Auto / luxury
 
@@ -117,6 +161,7 @@ For attribution and licensing, see [NOTICE.md](NOTICE.md).
 | [bugatti](bugatti/DESIGN.md) | Hyper-luxury, blue-and-aluminium |
 | [renault](renault/DESIGN.md) | Mainstream French auto, modern blue |
 | [spacex](spacex/DESIGN.md) | Aerospace, mission-control technical |
+| [ysl](ysl/DESIGN.md) | Fashion house withholding, pure black on white, 12px uppercase Helvetica only, no accent |
 
 ## Enterprise / infrastructure
 
@@ -129,6 +174,11 @@ For attribution and licensing, see [NOTICE.md](NOTICE.md).
 | [dell-1996](dell-1996/DESIGN.md) | Catalog-era flat color blocks, GIF-sticker web (period piece) |
 | [oracle](oracle/DESIGN.md) | Warm grey ladder, charcoal actions, red kept for the wordmark |
 | [sap](sap/DESIGN.md) | Quiet application frame, white with two greys and one blue |
+| [databricks](databricks/DESIGN.md) | Data and AI platform with financial-report restraint, warm and stone bands, navy-teal darks |
+| [deloitte](deloitte/DESIGN.md) | Corporate annual report, photographic, one teal-blue accent on every CTA and link |
+| [mckinsey](mckinsey/DESIGN.md) | Cover of a serious report, white and near-black, oversized light-weight headlines |
+| [palantir](palantir/DESIGN.md) | Operator briefing, large declarative type, no decorative chrome, white and dark floors |
+| [snowflake](snowflake/DESIGN.md) | Confident enterprise brochure, white and cool-grey bands, sky blue on every action |
 
 ## Picking a system
 
