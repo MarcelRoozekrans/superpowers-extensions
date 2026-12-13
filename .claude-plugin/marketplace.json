@@ -232,6 +232,16 @@
       },
       "source": "./plugins/coderabbit-merge",
       "category": "workflow"
+    },
+    {
+      "name": "game-assets",
+      "description": "Generates 2D game art in one consistent style from a style pack of reference drawings, and saves it into the game project.",
+      "version": "1.35.0",
+      "author": {
+        "name": "Marcel Roozekrans"
+      },
+      "source": "./plugins/game-assets",
+      "category": "workflow"
     }
   ]
 }

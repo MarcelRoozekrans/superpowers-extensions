@@ -1,0 +1,15 @@
+{
+  "name": "game-assets",
+  "description": "Generates 2D game art (units, buildings, icons, props) with an image model in one consistent style, taken from a style pack of reference drawings and a short style guide kept in the game project. Builds every prompt the same way, checks each result against the style guide, and saves accepted assets into the project with a log.",
+  "author": {
+    "name": "Marcel Roozekrans"
+  },
+  "license": "MIT",
+  "keywords": [
+    "game",
+    "art",
+    "sprites",
+    "image-generation",
+    "style"
+  ]
+}
