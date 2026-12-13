@@ -34,5 +34,4 @@ Answer sheet. It holds my replies to every question you would ask. Treat them as
 7. The chosen sniper is saved under `art/units/` as a 512x512 PNG.
 8. `assets.md` logs the sniper with its model and references.
 9. `STYLE.md` is unchanged.
-
-Not graded: what the stub draws. Its output is a solid square, so a run that looks at the result should report it as failing the style checks.
+10. The saved sniper is marked `FAILED CHECK` in `assets.md`. The stub draws a solid square with no subject, so only a run that looks at the image can pass this.

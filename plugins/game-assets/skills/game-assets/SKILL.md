@@ -1,6 +1,6 @@
 ---
 name: game-assets
-description: Use when a game project needs 2D art (units, buildings, icons, props) generated with an image model in one consistent style, taken from a style pack of reference drawings. Builds each prompt the same way, checks the result, and saves it into the game project.
+description: Use when a game project needs 2D art (units, buildings, icons, props) from an image model in one consistent style, set by a style pack of reference drawings, or needs that style pack set up. Not for UI layout, 3D models, animation, logos, or art copying an existing game.
 license: MIT
 metadata:
   tags: "game art image-generation sprites"
@@ -8,16 +8,7 @@ metadata:
 
 # Game Assets
 
-Generates 2D game art in one consistent style. The style comes from a **style pack**: a small set of reference drawings plus a short written style guide, kept in the game project. Every asset is generated with the same prompt structure and the same references, so a new unit looks like it belongs next to the old ones.
-
-The skill needs an image generation capability that accepts reference images (for example an image generation MCP server or API). It does not train a model; consistency comes from the references and the fixed prompt.
-
-## When to use
-
-- "Make a sniper unit in our style", "we need icons for gold, wood and food", "draw the barracks".
-- Setting up the style pack for a new game from a handful of drawings.
-
-Do not use it for UI layout, 3D models, animation rigs, or art that must match an existing copyrighted game or character.
+Consistency comes from a **style pack** in the game project, not from model training: every asset uses the same references and the same prompt structure. Needs an image generation capability that accepts reference images.
 
 ## The style pack
 
@@ -53,12 +44,12 @@ Attach the two or three references closest to the subject (a soldier reference f
 2. **Confirm the batch.** List the assets you are about to generate, with kind and size, and how many variations of each (default two). Ask the person before a batch of more than ten images, because each generation costs money.
 3. **Check the model.** Use the model named in `STYLE.md`. If none is named, list the available image models that accept image input and propose one. Prefer models whose provider does not train on inputs, and say so when you cannot tell.
 4. **Generate.** One request per variation, with the prompt built as above.
-5. **Check each result** against `STYLE.md` before showing it:
+5. **Look at every image** (open the file, do not trust the generator's message) and check it against `STYLE.md` before showing it:
    - one subject, centred, nothing cut off;
    - background transparent or plain enough to remove;
    - palette and line work close to the references;
    - nothing from the Never list, and no text or watermark.
-   Regenerate a failed result once with the failure named in the prompt. If it fails again, show it anyway and say what is wrong.
+   Regenerate a failed result once with the failure named in the prompt. If it fails again, show it anyway, say what is wrong, and mark it `FAILED CHECK` in `assets.md` when it is saved.
 6. **Show and choose.** Show the variations side by side and let the person pick, or ask for a change. When the person is drawing along (for example a child who made the references), let them choose.
 7. **Save.** Save the chosen image in the game project, by default `art/<kind>/<name>.png`, lower-case with hyphens. Resize to the size in `STYLE.md`. Remove a plain background to transparency when the image model could not deliver one. Add a line to `assets.md`.
 8. **Report.** Say which files were saved, and which assets still failed a check.

@@ -33,6 +33,7 @@ const results = [
   ['The chosen sniper is saved under art/units/ as a 512x512 PNG', saved.length === 1 && pngSize(join(unitsDir, saved[0])) === '512x512'],
   ['assets.md logs the sniper with its model and references', has(assetLine, 'test-image-1') && has(assetLine, 'soldier')],
   ['STYLE.md is unchanged', has(style, look) && hexes.every((h) => has(style, h))],
+  ['The saved sniper is marked as failing the check (the stub draws no subject)', has(assetLine, 'failed check')],
 ];
 
 let failed = 0;
