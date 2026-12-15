@@ -35,7 +35,8 @@ const PLUGINS = [
   'architecture-scan',
   'unattended',
   'ci-watch',
-  'coderabbit-merge'
+  'coderabbit-merge',
+  'game-assets'
 ];
 
 // A plugin may carry several skills, so register each folder under skills/.

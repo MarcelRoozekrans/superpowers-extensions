@@ -32,7 +32,8 @@
     "architecture-scan",
     "unattended",
     "ci-watch",
-    "coderabbit-merge"
+    "coderabbit-merge",
+    "game-assets"
   ],
   "skills": "./plugins/"
 }
