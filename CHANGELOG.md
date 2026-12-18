@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.36.0](https://github.com/MarcelRoozekrans/superpowers-extensions/compare/superpowers-extensions-v1.35.0...superpowers-extensions-v1.36.0) (2026-12-18)
+
+
+### Features
+
+* **game-assets:** add skill that generates 2D game art in one style ([#206](https://github.com/MarcelRoozekrans/superpowers-extensions/issues/206)) ([d55b630](https://github.com/MarcelRoozekrans/superpowers-extensions/commit/d55b6305c587376ded637a298f81e86fda8bb09b))
+
 ## [1.35.0](https://github.com/MarcelRoozekrans/superpowers-extensions/compare/superpowers-extensions-v1.34.0...superpowers-extensions-v1.35.0) (2026-12-08)
 
 
