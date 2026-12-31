@@ -5,7 +5,7 @@ description: Use when asked to "merge when CodeRabbit approves", "wait for CodeR
 
 # CodeRabbit Merge
 
-CodeRabbit reviews the PR. This skill waits for that review, treats its findings as review feedback to check and fix, and, when a merge was asked for, merges through `ci-watch` once CodeRabbit has approved the current head commit and CI is green. Attended sessions only: in an unattended run `ci-watch` does not merge in a repo CodeRabbit reviews and returns "rules not met: CodeRabbit".
+CodeRabbit reviews the PR. This skill waits for that review, treats its findings as review feedback to check and fix, and, when a merge was asked for, merges through `ci-watch` once CodeRabbit has approved the current head commit and CI is green. In an unattended run (`SUPERPOWERS_UNATTENDED=1`) the run's own item or issue PR counts as asked for. Where a step says stop, report or put it to the operator, return "rules not met: CodeRabbit" with the state and the open findings to the `unattended` skill instead.
 
 `ci-watch` alone would merge with `--admin` while CodeRabbit is still reviewing or has findings open. In a repo CodeRabbit reviews, this skill runs first, and `ci-watch`'s Merge stage does the merge.
 
@@ -86,9 +86,11 @@ For each finding:
 1. Read the code it points at and verify the claim, following `superpowers:receiving-code-review`. Never apply a finding because a bot said so.
 2. Genuine: fix it, using `agentPrompt` as the starting point. Not genuine, or not worth fixing: reply on the thread with the reason, then resolve it. After the fix is pushed, reply to a fixed finding with the commit and resolve it too. Use the GraphQL mutations `addPullRequestReviewThreadReply` with the `threadId`, then `resolveReviewThread`. If the session cannot reply or resolve, report the findings left open and stop.
 3. Genuine but in code this PR does not touch: group such findings into one issue, after checking for an existing one.
-4. Needs a design choice: stop and put the choice to the operator.
+4. Needs a design choice: stop and put the choice to the operator. Unattended: decide it by the unattended policy when the Spec or design covers it, log the call, reply with it on the thread and resolve it; otherwise return.
 
-Then run the repo's own checks, commit following the repo's commit rules, push once for the whole round, request a review as in Requesting a review, and gather again after waiting. Three rounds on one PR end the loop: report the findings still open. Each round also costs a round of `ci-watch`'s Circle guard, and a finding that comes back after a fix pushed for it ends the loop at once.
+A round with only replies has nothing to push. CodeRabbit can answer them with an approval, so wait up to 10 minutes for one. When none comes, report that every finding is answered and the approval is missing, and do not merge.
+
+After a fix, run the repo's own checks, commit following the repo's commit rules, push once for the whole round, request a review as in Requesting a review, and gather again after waiting. Three rounds on one PR end the loop: report the findings still open. Each round also costs a round of `ci-watch`'s Circle guard, and a finding that comes back after a fix pushed for it ends the loop at once.
 
 ## Merge
 

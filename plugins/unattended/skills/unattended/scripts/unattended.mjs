@@ -73,6 +73,6 @@ export function policyText(skillDir, queue) {
   const item = queue ? openItem(queue) : null;
   const entry = item
     ? `Queue mode: work the queue in ${QUEUE_PATH}; the current item is ${item.id} (${item.plan}). Invoke the unattended skill.`
-    : 'Single-item mode: the session prompt is the item. Invoke the unattended skill.';
+    : 'No open queue: the session prompt is the work. It is milestone mode when the prompt names a GitHub milestone or issues, otherwise single-item mode. Invoke the unattended skill.';
   return `${policy}\n\n${entry}`;
 }

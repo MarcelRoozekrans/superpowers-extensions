@@ -20,5 +20,5 @@ One run on Sonnet, with a follow-up answer that took #13 out of the milestone an
 ## Caveats
 
 - One run of the trimmed section. Choices vary between runs.
-- The run put `SUPERPOWERS_UNATTENDED=1` in the start command, taken from the queue section. In a repo CodeRabbit reviews, that session would not merge. The section now says not to set it. That line was added after the run and has not been tested.
+- The run put `SUPERPOWERS_UNATTENDED=1` in the start command, taken from the queue section. At that moment such a session would not have merged in a repo CodeRabbit reviews. The milestone mode of `unattended`, added in the same change, makes the variable right, and step 5 now asks for it and for the plugins. That line was added after the run and has not been tested.
 - The goal was not run. The fixture has no GitHub, so this does not show that a session finishes the milestone.

@@ -9,7 +9,7 @@ description: Use when asked to "merge when green", "merge this once CI passes", 
 
 Let CI results drive the work. Three stages: **Wait**, **Merge**, **Release**. The hook starts Wait when a PR is opened. It never merges; a merge happens only when the operator asked for it for this PR, or for the run's own item PR in an unattended run.
 
-In an unattended run `ci-watch` never parks anything and never sets an item status. It returns an outcome (merged, red after three fix rounds, circling, timed out, no checks, rules not met, release PR, rules unreadable) and a reason to the `unattended` skill, whose queue step 8 decides what happens to the item.
+In an unattended run `ci-watch` never parks anything and never sets an item status. It returns an outcome (merged, red after three fix rounds, circling, timed out, no checks, rules not met, release PR, rules unreadable) and a reason to the `unattended` skill, whose queue step 8 or milestone step 6 decides what happens to the item.
 
 Credit: the merge flow is adapted from `merge-when-green` in [Devleaps/tempa-config-template](https://github.com/Devleaps/tempa-config-template) (MIT), without its Tempa MCP calls. See [NOTICE.md](NOTICE.md).
 
@@ -19,16 +19,16 @@ Pick the mechanism once per PR. Probe `gh` with `gh auth status` and `gh pr view
 
 | Session | Mechanism |
 |---------|-----------|
-| `SUPERPOWERS_UNATTENDED=1` with `gh` | Foreground `gh pr checks <n> --watch --interval 30` with the Bash timeout at its maximum of 10 minutes, repeated until every check has finished. |
+| `SUPERPOWERS_UNATTENDED=1` with `gh` | Foreground `gh pr checks <n> --watch --interval 30` with the Bash timeout at its maximum of 10 minutes, repeated until every check has finished. In milestone mode, use `run_in_background` when the session has it and go on with the next issue. |
 | Unattended without `gh` | No wait. The item ends at an open PR, with "CI not watched: no gh" in the run file. |
 | Interactive with `gh` | The same command with `run_in_background`, then end the turn; you are re-invoked when it exits. Without `run_in_background`, use the foreground loop. |
 | No `gh` for PRs, as in cloud sessions | `subscribe_pr_activity` for the PR, then end the turn; the CI event wakes the session. |
 
-In a repo that CodeRabbit reviews, an attended run uses the `coderabbit-merge` skill before the Merge stage. An unattended run does not merge there and returns "rules not met: CodeRabbit".
+In a repo that CodeRabbit reviews, use the `coderabbit-merge` skill before the Merge stage. When that skill is not installed, an unattended run does not merge there and returns "rules not met: CodeRabbit".
 
 Never use a `sleep` loop. In a cloud session follow the rules in the `subscription.created` event for handling PR events; do not restate or override them here.
 
-Limit: wait at most 60 minutes in total for one PR, counted from its first watch. The limit covers every later wait on the same PR and never restarts: a fix push, a branch update or a resolved conflict does not give the PR a new 60 minutes. A repo can set its own in `docs/planning/CONVENTIONS.md` as `**CI timeout:** <minutes>`. The value is a positive integer: a bare number such as `120` means that many minutes, and `60 (defaulted)`, as `init-conventions` records it, means 60. A configured value is a total for the PR too. Give each watch a timeout of 10 minutes or the time left of the PR's limit, whichever is shorter, so no watch runs past the limit. When the limit passes, stop waiting, check the [Circle guard](#circle-guard) once more and return "circling" when it fires. Otherwise report which checks are still pending. When unattended, return "timed out" with those checks as the reason. For the subscription mechanism, also schedule one fallback wakeup at the limit, with `ScheduleWakeup` or `send_later`, whichever the session has, so a check that never reports cannot hang the session. It fires once.
+Limit: wait at most 60 minutes in total for one PR, counted from its first watch. The limit covers every later wait on the same PR and never restarts: a fix push, a branch update or a resolved conflict does not give the PR a new 60 minutes. Only the time `coderabbit-merge` spends waiting out a rate-limit reply does not count. A repo can set its own in `docs/planning/CONVENTIONS.md` as `**CI timeout:** <minutes>`. The value is a positive integer: a bare number such as `120` means that many minutes, and `60 (defaulted)`, as `init-conventions` records it, means 60. A configured value is a total for the PR too. Give each watch a timeout of 10 minutes or the time left of the PR's limit, whichever is shorter, so no watch runs past the limit. When the limit passes, stop waiting, check the [Circle guard](#circle-guard) once more and return "circling" when it fires. Otherwise report which checks are still pending. When unattended, return "timed out" with those checks as the reason. For the subscription mechanism, also schedule one fallback wakeup at the limit, with `ScheduleWakeup` or `send_later`, whichever the session has, so a check that never reports cannot hang the session. It fires once.
 
 Outcomes:
 
