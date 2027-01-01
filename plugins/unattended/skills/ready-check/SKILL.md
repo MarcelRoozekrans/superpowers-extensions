@@ -1,6 +1,6 @@
 ---
 name: ready-check
-description: Use when the operator says "ready to run unattended", "queue this for an unattended run", "I'm about to leave it running" or "is this ready to run unattended", and at the end of grooming when the operator signals an unattended run. Checks each item, asks about every gap, and writes the queue file and the start command. Skip during an unattended session. To run the queue, use unattended.
+description: Use when the operator says "ready to run unattended", "queue this for an unattended run" or "start a session for this", and after grooming for such a run. Checks plans or a GitHub milestone, asks about every gap, then writes the queue or the goal. Skip in an unattended session.
 ---
 
 # Ready-check
@@ -11,8 +11,9 @@ If `SUPERPOWERS_UNATTENDED` is `1`, say that `ready-check` is for attended sessi
 
 ## Collect the items
 
+- When the operator names a GitHub milestone or issues, take the open ones in the order the milestone description gives, otherwise lowest number first. Follow [Milestone](#milestone) and skip the other sections, except Never.
 - When `docs/planning/` exists, take the phases of the active milestone in `ROADMAP.md` that are not `[status: complete]`, in roadmap order. The operator can name another milestone, or say "all" to take every non-complete phase in the roadmap. Each phase names its plan on its `**Plan:**` line. A phase's queue `id` is `phase-N-M`, such as `phase-1-2`.
-- Otherwise take the plans in `docs/superpowers/plans/` that the operator names, in the order named. Ask for the names when there are none.
+- When neither applies, take the plans in `docs/superpowers/plans/` that the operator names, in the order named. Ask for the names when there are none.
 
 A phase with no `**Plan:**` line, or an empty one, has no plan. It fails check 2.
 
@@ -70,8 +71,32 @@ SUPERPOWERS_UNATTENDED=1 claude -p "Run the unattended queue: <goal>"
 
 The run needs file edits, git, gh and the plan's check commands allowed without a prompt, because `claude -p` cannot answer one. Put them in a `permissions.allow` list in the project's `.claude/settings.json`. Use `--permission-mode bypassPermissions` only inside a throwaway container or VM.
 
+## Milestone
+
+The issues are the plan, and the session gets one goal instead of a queue.
+
+1. Read the linked Specs, the issues and the code they touch, and run the first issue's Verify at the base. Collect what would make the session guess or stop, including steps only the operator can do.
+2. Check the machine the session will run on, with the check of the tool that starts it when there is one. Otherwise list what you could not check yourself for the operator:
+   - Claude Code is signed in, the folder is trusted and no MCP server waits for approval;
+   - the permission mode never asks;
+   - no uncommitted changes outside `.claude/`, and no other session in the folder;
+   - no open item, `queued` or `running`, in `.claude/unattended-queue.json`: the session would work that queue instead of the milestone. Ask the operator whether to finish the queue first or set it aside. To set it aside, rename the file with `mv -n` to `.claude/unattended-queue.<date>-<time>.json`, and check that the old name is gone: an earlier archive is never overwritten. To finish it first, show no goal, say to run this check again when the queue has no open item, and stop;
+   - a remote, and working access to the code host and every service the issues need.
+3. Say which issues will be risky PRs under `review.md` of the `unattended` skill, since those wait for CodeRabbit. Put all gaps to the operator in one round, each with a recommended answer. Change nothing before the answer.
+4. Write the answers into the issues or the Spec, so the session reads them there, and re-run the failed checks. Leave out an issue that still fails, with every issue that depends on it.
+5. Show the goal, at most 4,000 characters, and wait for the go-ahead. The session starts with `SUPERPOWERS_UNATTENDED=1`, so nothing in it can ask, and needs the plugins `unattended`, `ci-watch` and, in a repo CodeRabbit reviews, `coderabbit-merge`.
+
+```text
+/goal <milestone> is finished: <issues> are each closed by a merged pull request, or have a comment that says exactly what blocks them, and a final summary is posted.
+Read first: <repo rules, Spec>. Order: <issues>, one branch and one pull request each.
+Per issue: meet every Acceptance line, run Verify and show the result, have fresh subagents review the diff, merge as the unattended skill's review.md says<, or a stricter merge rule>.
+Limits: <what it never does, what stays with the operator>.
+Never ask anything. Decide inside the Spec. Leave out what goes beyond it, record it in the issue and go on.
+Report to <channel>: issue started, merged, blocked, final summary.
+```
+
 ## Never
 
-- Start the run. Print the command and stop.
+- Start the run without the operator's go-ahead. For a queue, print the command and stop.
 - Queue an item that failed a check.
 - Decide a gap for the operator without asking.

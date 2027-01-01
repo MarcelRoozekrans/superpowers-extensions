@@ -149,7 +149,7 @@ const contextOf = (out) => {
 test('session-start injects policy when unattended', () => {
   const ctx = contextOf(startOut(tmp(), 'startup'));
   assert.ok(ctx.includes(policyHeading));
-  assert.match(ctx, /Single-item mode/);
+  assert.match(ctx, /No open queue: .*milestone mode .*single-item mode/);
 });
 
 test('session-start is silent when attended', () => {
@@ -169,13 +169,13 @@ test('session-start injects policy with a broken queue', () => {
   const dir = tmp();
   mkdirSync(join(dir, '.claude'));
   writeFileSync(join(dir, QUEUE_PATH), '{not json');
-  assert.match(contextOf(startOut(dir, 'startup')), /Single-item mode/);
+  assert.match(contextOf(startOut(dir, 'startup')), /No open queue: .*milestone mode .*single-item mode/);
 });
 
 test('session-start falls back when policy.md is missing', () => {
   const text = policyText(tmp(), null);
   assert.ok(text.startsWith(FALLBACK_POLICY));
-  assert.match(text, /Single-item mode/);
+  assert.match(text, /No open queue: .*milestone mode .*single-item mode/);
 });
 
 test('FALLBACK_POLICY allows ci-watch merges but never a release PR merge', () => {

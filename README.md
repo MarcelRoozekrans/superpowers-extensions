@@ -22,7 +22,7 @@ Extension skills for the [superpowers](https://github.com/obra/superpowers) suit
 - **wizard** -- Writes an interactive bash script that walks a person through setup steps only they can do: dashboards, API keys, `.env` values, GitHub secrets and variables, one-off migrations. The script shows stage progress, asks before irreversible steps, reads secrets with hidden input and ends with a summary. `check.mjs` verifies a generated wizard in one command. Adapted from Matt Pocock's `wizard` skill (MIT).
 - **upstream-issue** -- Reports a bug to an upstream project only after proving it is theirs. Claude pins the symptom against the docs, traces the cause into upstream code, checks the latest release and the default branch, and searches for existing reports, including open fix pull requests. It builds a minimal repro and runs it until it fails. Two fresh subagents then check it independently: a skeptic tries to refute the report, and a clean runner runs the repro from an empty directory. The draft goes through anti-slop and a privacy scanner, and nothing is posted until you approve it.
 - **architecture-scan** -- Finds shallow modules in the areas the git history changes most. A script ranks the hot directories and files of the last 200 commits, one subagent applies the deletion test there, and the ranked report (an Artifact or an HTML file) shows a before/after diagram per candidate. You pick one, and it goes to `superpowers:brainstorming`. The plugin also ships **codebase-design**, the shared deep-module vocabulary (module, interface, depth, seam, leverage, locality). Adapted from Matt Pocock's [skills](https://github.com/mattpocock/skills) (MIT). See [plugins/architecture-scan/NOTICE.md](plugins/architecture-scan/NOTICE.md).
-- **unattended** -- Runs a queue of groomed plans while no one is at the keyboard. Three hooks deny `AskUserQuestion`, stop the session from ending while an item is open, and inject a short policy that says which option to take and what to park. Every call made for you goes into a log that becomes the PR body. `ready-check` is the attended half: it checks each item and writes the queue.
+- **unattended** -- Runs a queue of groomed plans or a GitHub milestone while no one is at the keyboard. Three hooks deny `AskUserQuestion`, stop the session from ending while an item is open, and inject a short policy that says which option to take and what to park. Every call made for you goes into a log that becomes the PR body. `ready-check` is the attended half: it checks each item and writes the queue, or checks a milestone and writes the goal.
 - **ci-watch** -- Waits for CI as an event, fixes red CI, merges a green PR when asked and follows the release. A hook starts the watch whenever a PR is opened, including PRs opened by upstream skills. Needs `gh` locally or the GitHub MCP tools in cloud sessions.
 - **coderabbit-merge** -- Waits for CodeRabbit, checks each finding against the code and fixes the genuine ones, then hands a CodeRabbit-approved, CI-green PR to `ci-watch` to merge. Needs `gh` locally or the GitHub MCP tools in cloud sessions.
 - **squad** -- Persistent AI agent teams (Lead, Backend Engineer, Frontend Engineer, Tester, Scribe) **dispatched as parallel `Task` subagents** during brainstorming and planning workflows. Each specialist runs in an isolated context window with its own charter and tier-1 history, so they cannot anchor on each other's reasoning. Per-role `history.md` files accumulate project-specific knowledge across sessions; tiered context lookup (semantic search → grep → recent history) keeps each subagent's prompt lean.
@@ -631,6 +631,8 @@ Run `ready-check` first. For a project with `docs/planning/`, it takes the non-c
 SUPERPOWERS_UNATTENDED=1 claude -p "Run the unattended queue: <goal>"
 ```
 
+For a GitHub milestone, `ready-check` reads the issues, their Specs and the code, checks the machine, asks about every gap in one round and writes the answers into the issues. It then shows a `/goal` to start the session with, also with `SUPERPOWERS_UNATTENDED=1`. The run opens one PR per issue, has three fresh subagents review it, each with its own focus, and merges it once CI is green. A risky PR, one that touches sign-in, keys or code that controls a machine, also waits for CodeRabbit's approval in a repo CodeRabbit reviews. The run comments `Blocked:` on an issue it cannot finish. It never merges a release PR.
+
 A `claude -p` run cannot answer permission prompts. Allow file edits, git, gh and the plan's check commands in a `permissions.allow` list in the project's `.claude/settings.json`. Use `--permission-mode bypassPermissions` only inside a throwaway container or VM.
 
 ### The Three Hooks
@@ -707,7 +709,7 @@ CodeRabbit posts a real GitHub approval only when `.coderabbit.yaml` sets `revie
 
 ### Prerequisites
 
-An authenticated `gh` locally, or the GitHub MCP tools in cloud sessions. Attended sessions only.
+An authenticated `gh` locally, or the GitHub MCP tools in cloud sessions. In an unattended run it handles only the run's own PRs, and only the risky ones wait for CodeRabbit's approval.
 
 ## UI Workflow Skill
 

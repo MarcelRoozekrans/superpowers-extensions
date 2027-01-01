@@ -1,0 +1,48 @@
+# Review before an unattended merge
+
+Every PR the run merges gets an independent review first. A risky PR also needs CodeRabbit's approval in a repo CodeRabbit reviews.
+
+## Independent review
+
+1. Start three fresh subagents in parallel that did not write the code. Give each only the issue or plan, the linked Spec, the diff against the base, read access to the repo at the PR's head, and one focus. Leave out your own reasoning and what you think is risky. They change nothing.
+   - **State over time:** every state and transition, time-outs, limits hit exactly, restarts, reports that come late or never, what an inferred failure makes impossible, caches, and entries that are never removed.
+   - **Concurrency and partial failure:** two things at once, a check outside the lock that guards the write, a value read before a wait and used after it, a caller that disconnects, disposal while in use, work marked done before it was delivered, and tests that do not wait for what they claim.
+   - **Input and promises:** odd but valid input at every border (null, empty, NUL, quotes, charset, relative path, too long), what the database, shell or library does with it, secrets and who may call what, and docs, Spec or contract that say something else than the code.
+
+   A PR without code gets one subagent, with the last focus. When only one can run at a time, run the three in turn on the same head and show none the findings of another.
+2. Ask each to follow every changed function to its callers and shared state, also in unchanged code, and to report real defects only. Each finding names the file, the severity, the sequence or input that goes wrong and a fix.
+3. Merge duplicates and treat the findings as in `superpowers:receiving-code-review`: check each one against the code, fix the genuine ones and note why the others are not. "Unlikely" is no reason to drop one; a step that does not hold is. A finding that needs a choice follows the policy.
+4. After a fix, run the checks again, push once and have one fresh subagent review the new commits, with all three focuses. Three review rounds end it. In `ci-watch`'s Circle guard every pushed fix costs one round together with the review after it, and a review that leads to no push costs none. When the third round finds nothing major, fix its minor findings and have a fresh subagent check only that fix; that check is not a round. A genuine finding still open after that blocks the merge.
+5. Write a `## Review` section in the PR body: the reviewed head commit, each finding with what was done about it, and whether the PR is risky and why.
+
+The review holds only for the head commit it names. Bringing the branch up to date without a conflict keeps it valid; any other new commit needs step 4.
+
+When the session cannot start a subagent, its own look at the diff does not count. Treat the PR as risky. In a repo CodeRabbit reviews, its approval of the current head then takes the place of the independent review; say so under `## Review`. In any other repo, do not merge and return "rules not met: no independent review".
+
+## Risky or not
+
+Judge the whole diff, not the title. A PR is risky when it changes:
+
+- sign-in, permissions or who may call what;
+- keys, secrets or tokens: how they are made, stored, checked, logged or passed on, in CI too;
+- code that starts, stops or controls processes or sessions on a machine;
+- anything the prompt, the issue or the repo's rules call risky.
+
+When in doubt, it is risky.
+
+## Merging
+
+| PR | Repo CodeRabbit reviews | Other repo |
+|----|-------------------------|------------|
+| Risky | Independent review, then `coderabbit-merge` until CodeRabbit approves the current head, then `ci-watch` Wait and Merge | Independent review, then `ci-watch` Wait and Merge |
+| Not risky | Independent review, then `ci-watch` Wait and Merge. Do not request or wait for CodeRabbit | Independent review, then `ci-watch` Wait and Merge |
+
+On a risky PR, CodeRabbit's approval must be for the head that is merged, so every new commit needs a new one. A new commit needs a new independent review too, also a fix for red CI, unless it only brings the branch up to date without a conflict.
+
+For a PR that is not risky, the `CodeRabbit` check is not part of the CI that `ci-watch` waits for, whether it is running, failed or missing, unless the base branch requires it. Look at the checks by name and end the wait once every other one has finished. Right before the merge, look once at what CodeRabbit has posted:
+
+- Nothing, or only a notice: merge.
+- Open findings without requested changes: handle them with the Fix loop of `coderabbit-merge`, but request no review and wait for no approval. After a fix, step 4 applies. Then go back to `ci-watch` Wait and Merge.
+- Requested changes that still stand: only CodeRabbit can lift them, so from here the PR follows `coderabbit-merge` until it approves, as a risky PR does.
+
+A stricter merge rule in the prompt or the repo wins.
