@@ -18,7 +18,7 @@ GPT-6.2 Sol Pro got each PR once, through an earlier version of the script that 
 
 - It cost $1.28, about $0.26 per PR.
 - It reported 47 findings, 31 of them not in CodeRabbit's first review. Only the most important ones were checked. At least two were real and serious.
-- Two findings said that a contract file was missing, because the script did not send it. The script now sends documentation too and names what it left out.
+- Two findings said that a contract file was missing, because the script did not send it. The script now sends changed documentation too and names the changed files that it left out. Documentation that did not change is never sent.
 - One major finding was missed by all, so CodeRabbit's approval stays required for a risky PR.
 
 ## Trying a finding out
@@ -47,9 +47,9 @@ The last line and the place of the key were cleared up after the test. So was th
 
 ## The script
 
-Two fresh Sonnet reviewers tried to break it, one after the other. The first found that it could print a key with a line break in it, sent files that were not committed, and could give a clean result when the diff did not fit. It was rewritten to read only what is committed. The second found kinds of files that were left out of a clean result, links that were sent and answers that were wrongly read as clean. Each of these has a test now. No reviewer saw the last fixes.
+Two fresh Sonnet reviewers tried to break it, one after the other. The first found that it could print a key with a line break in it, sent files that were not committed, and could give a clean result when the diff did not fit. It was rewritten to read only what is committed. The second found kinds of files that were left out of a clean result, links that were sent and answers that were wrongly read as clean. Each of these has a test now. CodeRabbit then found an issue file in another encoding that got past the check for credentials, and an estimate of the cost that was called a maximum.
 
-On the five PRs the script sends 115 to 209 kB, with a worst case of $0.36 to $0.46.
+On the five PRs the script sends 115 to 209 kB, with an estimate of $0.36 to $0.46. The five real calls cost $0.23 to $0.29.
 
 ## Caveats
 

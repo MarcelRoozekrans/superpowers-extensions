@@ -6,7 +6,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, rmSync } from 'node
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildPackage, findCredential, parseFindings, worstCase } from './second-opinion.mjs';
+import { buildPackage, findCredential, parseFindings, estimate } from './second-opinion.mjs';
 
 const script = join(dirname(fileURLToPath(import.meta.url)), 'second-opinion.mjs');
 const KEY = 'test-key-that-must-not-show';
@@ -119,9 +119,12 @@ test('code that cannot be sent ends it, because a review without it says nothing
 });
 
 test('a file in another encoding is left out, because a credential in it would not be seen', (t) => {
-  const { text, left } = build(checkout(t, CHANGE, { ...BASE, 'src/Wide.cs': Buffer.from(`Machine ${TOKEN}`, 'utf16le') }));
+  // The plain word makes git find the file, as a reference to the changed class.
+  const wide = Buffer.concat([Buffer.from('Machine\n'), Buffer.from(TOKEN, 'utf16le')]);
+  const { text, left } = build(checkout(t, CHANGE, { ...BASE, 'src/Wide.cs': wide }));
   assert.ok(!text.includes('\0'));
-  assert.ok(left.every((name) => name === 'src/Wide.cs'));
+  assert.deepEqual(left, ['src/Wide.cs']);
+  assert.throws(() => build(checkout(t), { issue: Buffer.from(TOKEN, 'utf16le').toString('utf8') }), /not UTF-8/);
 });
 
 test('a file of a kind that is not known is sent, also when git is told that it is binary, and a file named HEAD does no harm', (t) => {
@@ -147,9 +150,9 @@ test('findCredential takes real forms and leaves ordinary code alone', () => {
   for (const code of ['Send(uri, cancellationToken: context.RequestAborted, password: null);', 'task-with-a-very-long-name-that-goes-on-and-on-and-on', 'risk-0123456789abcdef0123456789abcdef0123']) assert.equal(findCredential(code), null, code);
 });
 
-test('worstCase refuses a price that is not a price', () => {
-  assert.equal(worstCase('ab', { prompt: '1', completion: '0' }), 1);
-  for (const pricing of [undefined, {}, { prompt: '-1', completion: '-1' }, { prompt: 'x', completion: '1' }]) assert.throws(() => worstCase('ab', pricing), /price/);
+test('estimate refuses a price that is not a price', () => {
+  assert.equal(estimate('ab', { prompt: '1', completion: '0' }), 1);
+  for (const pricing of [undefined, {}, { prompt: '-1', completion: '-1' }, { prompt: 'x', completion: '1' }]) assert.throws(() => estimate('ab', pricing), /price/);
 });
 
 test('parseFindings reads the array out of the answer and refuses anything else', () => {

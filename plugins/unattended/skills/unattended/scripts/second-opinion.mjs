@@ -4,7 +4,7 @@
 //   node second-opinion.mjs --issue <file> --base <ref> [--repo <checkout>] [--spec <file>]... [--model <slug>] [--max-usd 0.50] [--dry-run]
 //
 // Prints a JSON object: the findings, the cost and what was left out. Exit codes: 0 done, 1 failed, 2 wrong use,
-// 3 refused because the text holds a credential or the cost could go over the limit. Nothing was sent after a 2 or a 3.
+// 3 refused because the text holds a credential or the estimated cost is over the limit. Nothing was sent after a 2 or a 3.
 //
 // The key comes from OPENROUTER_API_KEY only, and is never printed. The text goes to an outside party, so use this only
 // for code that may leave the machine. It reads what is committed at HEAD, never the files in the checkout.
@@ -82,6 +82,8 @@ function commits(repo, base) {
 export function buildPackage({ issue, specs = [], repo, base }) {
   const { files, changed, diffOf, isOld, read, using } = commits(repo, base);
   const left = [];
+  // Another encoding, in which a credential would not be seen.
+  if (issue.includes('\0')) throw new Stop(2, 'The issue is not UTF-8 text. Nothing was sent.');
   let text = `${PROMPT}\n\n# Issue\n\n${issue}\n`;
   const add = (name, piece) => {
     // A NUL means a binary file or another encoding, in which a credential would not be seen.
@@ -124,8 +126,11 @@ export function parseFindings(answer) {
   return findings;
 }
 
-/** The most that a request can cost. Two bytes for each token is more than code or text takes, so the real cost stays under it. */
-export function worstCase(text, pricing) {
+/**
+ * What a request can cost, at two bytes for each token and the longest answer. Code and text take three to four, so the
+ * real cost is lower. It is no guarantee: text of digits and signs alone takes more tokens. Only a limit on the key is one.
+ */
+export function estimate(text, pricing) {
   const [prompt, completion] = [Number(pricing?.prompt ?? NaN), Number(pricing?.completion ?? NaN)];
   if (!(prompt >= 0) || !(completion >= 0) || !Number.isFinite(prompt + completion)) throw new Stop(3, 'The price of the model is not known. Nothing was sent.');
   return (size(text) / 2) * prompt + MAX_ANSWER * completion;
@@ -194,23 +199,23 @@ async function main() {
 
   const model = (await (await call('/models')).json()).data.find((m) => m.id === o.model);
   if (!model) throw new Stop(2, `OpenRouter has no model ${o.model}.`);
-  const worst = worstCase(text, model.pricing);
-  const summary = { model: o.model, bytes: size(text), worst_case_usd: Number(worst.toFixed(4)), left_out: left };
-  if (worst > limit) throw new Stop(3, `This can cost $${worst.toFixed(2)}, above the limit of $${limit}. Nothing was sent.`);
+  const cost = estimate(text, model.pricing);
+  const summary = { model: o.model, bytes: size(text), estimated_usd: Number(cost.toFixed(4)), left_out: left };
+  if (cost > limit) throw new Stop(3, `This can cost $${cost.toFixed(2)}, above the limit of $${limit}. Nothing was sent.`);
   if (o['dry-run']) return { ...summary, findings: null };
 
   const perMillion = (price) => Number((Number(price) * 1e6).toFixed(6));
-  const { answer, cost, error } = await ask(readKey(), {
+  const { answer, cost: paid, error } = await ask(readKey(), {
     model: o.model, max_tokens: MAX_ANSWER, messages: [{ role: 'user', content: text }],
     provider: { max_price: { prompt: perMillion(model.pricing.prompt), completion: perMillion(model.pricing.completion) } },
   });
   try {
     if (error) throw new Stop(1, error);
-    return { ...summary, cost_usd: cost, findings: parseFindings(answer) };
+    return { ...summary, cost_usd: paid, findings: parseFindings(answer) };
   } catch (e) {
     // It was paid for, so say what it cost.
     process.exitCode = 1;
-    return { ...summary, cost_usd: cost, findings: null, error: e.message };
+    return { ...summary, cost_usd: paid, findings: null, error: e.message };
   }
 }
 

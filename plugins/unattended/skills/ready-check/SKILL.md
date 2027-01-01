@@ -82,7 +82,7 @@ The issues are the plan, and the session gets one goal instead of a queue.
    - no uncommitted changes outside `.claude/`, and no other session in the folder;
    - no open item, `queued` or `running`, in `.claude/unattended-queue.json`: the session would work that queue instead of the milestone. Ask the operator whether to finish the queue first or set it aside. To set it aside, rename the file with `mv -n` to `.claude/unattended-queue.<date>-<time>.json`, and check that the old name is gone: an earlier archive is never overwritten. To finish it first, show no goal, say to run this check again when the queue has no open item, and stop;
    - a remote, and working access to the code host and every service the issues need.
-3. Say which issues will be risky PRs under `review.md` of the `unattended` skill, since those wait for CodeRabbit. In a public repo, ask whether they also get the second opinion of `review.md`, which sends the code to OpenRouter at up to $0.50 per PR, and which command supplies the key. Put all gaps to the operator in one round, each with a recommended answer. Change nothing before the answer.
+3. Say which issues will be risky PRs under `review.md` of the `unattended` skill, since those wait for CodeRabbit. In a public repo, ask whether they also get the second opinion of `review.md`, which sends the code to OpenRouter for about $0.25 per PR, and which command reads the key from a secret store. A command that holds the key itself is not an answer. Put all gaps to the operator in one round, each with a recommended answer. Change nothing before the answer.
 4. Write the answers into the issues or the Spec, so the session reads them there, and re-run the failed checks. Leave out an issue that still fails, with every issue that depends on it.
 5. Show the goal, at most 4,000 characters, and wait for the go-ahead. The session starts with `SUPERPOWERS_UNATTENDED=1`, so nothing in it can ask, and needs the plugins `unattended`, `ci-watch` and, in a repo CodeRabbit reviews, `coderabbit-merge`.
 
@@ -100,3 +100,4 @@ Report to <channel>: issue started, merged, blocked, final summary.
 - Start the run without the operator's go-ahead. For a queue, print the command and stop.
 - Queue an item that failed a check.
 - Decide a gap for the operator without asking.
+- Write a key or another secret into an issue, the Spec or the goal.
