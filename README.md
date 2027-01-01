@@ -631,7 +631,7 @@ Run `ready-check` first. For a project with `docs/planning/`, it takes the non-c
 SUPERPOWERS_UNATTENDED=1 claude -p "Run the unattended queue: <goal>"
 ```
 
-For a GitHub milestone, `ready-check` reads the issues, their Specs and the code, checks the machine, asks about every gap in one round and writes the answers into the issues. It then shows a `/goal` to start the session with, also with `SUPERPOWERS_UNATTENDED=1`. The run opens one PR per issue, has three fresh subagents review it, each with its own focus, and merges it once CI is green. A risky PR, one that touches sign-in, keys or code that controls a machine, also waits for CodeRabbit's approval in a repo CodeRabbit reviews. The run comments `Blocked:` on an issue it cannot finish. It never merges a release PR.
+For a GitHub milestone, `ready-check` reads the issues, their Specs and the code, checks the machine, asks about every gap in one round and writes the answers into the issues. It then shows a `/goal` to start the session with, also with `SUPERPOWERS_UNATTENDED=1`. The run opens one PR per issue, has fresh subagents review it, as many as its `review.md` asks for, and merges it once CI is green. A risky PR, one that touches sign-in, keys or code that controls a machine, also waits for CodeRabbit's approval in a repo CodeRabbit reviews. The run comments `Blocked:` on an issue it cannot finish. It never merges a release PR.
 
 A `claude -p` run cannot answer permission prompts. Allow file edits, git, gh and the plan's check commands in a `permissions.allow` list in the project's `.claude/settings.json`. Use `--permission-mode bypassPermissions` only inside a throwaway container or VM.
 
