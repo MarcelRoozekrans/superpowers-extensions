@@ -89,7 +89,7 @@ The issues are the plan, and the session gets one goal instead of a queue.
 ```text
 /goal <milestone> is finished: <issues> are each closed by a merged pull request, or have a comment that says exactly what blocks them, and a final summary is posted.
 Read first: <repo rules, Spec>. Order: <issues>, one branch and one pull request each.
-Per issue: meet every Acceptance line, run Verify and show the result, have a fresh subagent review the diff, merge as the unattended skill's review.md says<, or a stricter merge rule>.
+Per issue: meet every Acceptance line, run Verify and show the result, have fresh subagents review the diff, merge as the unattended skill's review.md says<, or a stricter merge rule>.
 Limits: <what it never does, what stays with the operator>.
 Never ask anything. Decide inside the Spec. Leave out what goes beyond it, record it in the issue and go on.
 Report to <channel>: issue started, merged, blocked, final summary.
