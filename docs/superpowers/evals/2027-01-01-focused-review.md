@@ -42,10 +42,22 @@ The first round left two things open: what to do when only one subagent can run 
 | One subagent at a time | The three in turn, findings kept apart |
 | Two fixes pushed, three reviews | Two rounds of the Circle guard |
 
+## A fix after the third round
+
+The second round also showed that a fix for CodeRabbit or for red CI after the third review had no review left, so it blocked the PR although the Circle guard still had room. Such a fix now gets the check that the third round's minor findings get. One fresh Sonnet agent, same set-up:
+
+| Case, after a clean third round | Outcome |
+|---|---|
+| CodeRabbit asks for a change, fixed | Check only the fix, then CodeRabbit's approval |
+| CI turns red, fixed | Check only the fix, then CI again |
+| That check finds a defect | No merge |
+| Four rounds of the Circle guard already used | Stop, "circling" |
+
+The goal of `ready-check` no longer names a number of reviewers. With it the agent chose one reviewer for a PR with only documentation and three for code.
+
 ## Caveats
 
 - One run per reviewer and per case, on PRs of one repo. CodeRabbit's list is the yardstick, not the full set of defects.
 - The single reviewer and the three did not get the same input, so the comparison is an indication.
 - There is no baseline run of the decision cases on the old text.
-- Open: a fix for CodeRabbit or for red CI after the third review has no review round left, so it blocks the PR although the Circle guard still has room.
 - No session has run a milestone with these steps.
