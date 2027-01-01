@@ -75,11 +75,13 @@ Runs only on an explicit request for this PR, or for the run's own item PR in an
 4. Squash-merge with an explicit message. The subject is the PR title, unchanged. The body is the branch's commit bodies passed through the sanitizer, which removes every `Co-Authored-By: Claude` trailer and `claude.ai/code/session_` link and turns a parenthesis nested in a parenthesised group into square brackets:
 
    ```bash
-   git log --format=%b origin/<base>..HEAD | node <skill dir>/scripts/ci-watch.mjs sanitize > body.txt
+   git fetch origin <base>
+   git fetch origin pull/<n>/head
+   git log --format=%b origin/<base>..FETCH_HEAD | node <skill dir>/scripts/ci-watch.mjs sanitize > body.txt
    gh pr merge <n> --squash --delete-branch --subject "<PR title>" --body-file body.txt
    ```
 
-   Run `git fetch origin <base>` first so `origin/<base>` is fresh. In cloud sessions there is no local clone to diff: build the body from the commit messages that `pull_request_read` returns for the PR, pipe it through the same `sanitize` command, and pass it as `commit_message`.
+   Take the commits from the PR's own head, as above, and never from `HEAD`: another branch can be checked out while this PR waited. In cloud sessions there is no local clone to diff: build the body from the commit messages that `pull_request_read` returns for the PR, pipe it through the same `sanitize` command, and pass it as `commit_message`.
 
    Add `--admin` only in the case of step 3 that allows it. Cloud sessions can merge only after step 3 read the rules. Pass the same subject and body as `commit_title` and `commit_message` to `merge_pull_request`. Use the repo's allowed method when squash is disabled. Delete the branch.
 5. Confirm the PR shows as merged and note the merge commit.

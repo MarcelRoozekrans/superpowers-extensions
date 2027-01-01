@@ -7,7 +7,7 @@ description: Use when asked to "merge when CodeRabbit approves", "wait for CodeR
 
 CodeRabbit reviews the PR. This skill waits for that review, treats its findings as review feedback to check and fix, and, when a merge was asked for, merges through `ci-watch` once CodeRabbit has approved the current head commit and CI is green. In an unattended run (`SUPERPOWERS_UNATTENDED=1`) the run's own item or issue PR counts as asked for. Where a step says stop, report or put it to the operator, return "rules not met: CodeRabbit" with the state and the open findings to the `unattended` skill instead.
 
-`ci-watch` alone would merge with `--admin` while CodeRabbit is still reviewing or has findings open. In a repo CodeRabbit reviews, this skill runs first, and `ci-watch`'s Merge stage does the merge. The one exception is an unattended run's own PR that the `unattended` skill's `review.md` calls not risky: it merges on an independent review and green CI, and uses only the Fix loop here, for findings already posted.
+`ci-watch` alone would merge with `--admin` while CodeRabbit is still reviewing or has findings open. In a repo CodeRabbit reviews, this skill runs first, and `ci-watch`'s Merge stage does the merge. The one exception is an unattended run's own PR that the `unattended` skill's `review.md` calls not risky and on which no request for changes stands: it merges on an independent review and green CI, and uses only the Fix loop here, for findings already posted.
 
 ## Gather
 
@@ -54,7 +54,7 @@ The script prints `{ "state", "findings", "reviewBody" }`. Each finding has `thr
 | `not-approved` | CodeRabbit only commented and nothing is open | Report that CodeRabbit never approves unless `.coderabbit.yaml` sets `reviews.request_changes_workflow: true`. Do not merge. |
 | `stale` | The last review is for an older commit | Apply Requesting a review, then wait for the review of the new head. |
 | `changes-requested` | CodeRabbit asked for changes, or unresolved findings are open, even beside an approval | Run the Fix loop. |
-| `approved` | CodeRabbit approved the current head and nothing is open | First read `reviewBody`: validate any outside-diff or duplicate comment in it and fix the genuine ones, as in the Fix loop. Then, with CI green and a merge asked for this PR, go to Merge. Otherwise report "approved and green" and stop. |
+| `approved` | CodeRabbit approved the current head and nothing is open | First read `reviewBody`: validate any outside-diff or duplicate comment in it and fix the genuine ones, as in the Fix loop. Then, with a merge asked for this PR, go to Merge when CI is green. While CI is still running or red, run `ci-watch` Wait first, with its Red CI loop; a fix pushed there makes the approval stale, so gather again. No merge asked for: report "approved" with the state of CI and stop. |
 
 "No findings" is never approval. Only `approved` on the current head leads to a merge.
 
@@ -87,6 +87,8 @@ For each finding:
 2. Genuine: fix it, using `agentPrompt` as the starting point. Not genuine, or not worth fixing: reply on the thread with the reason, then resolve it. After the fix is pushed, reply to a fixed finding with the commit and resolve it too. Use the GraphQL mutations `addPullRequestReviewThreadReply` with the `threadId`, then `resolveReviewThread`. If the session cannot reply or resolve, report the findings left open and stop.
 3. Genuine but in code this PR does not touch: group such findings into one issue, after checking for an existing one.
 4. Needs a design choice: stop and put the choice to the operator. Unattended: decide it by the unattended policy when the Spec or design covers it, log the call, reply with it on the thread and resolve it; otherwise return.
+
+For an unattended run's PR that `review.md` calls not risky, and on which no request for changes stands, the loop ends here without an approval. After a fix, run the repo's own checks, commit and push once, but request no review. With or without a fix, return to `review.md`, which says what is needed before the merge. The rest of this section is for every other PR.
 
 A round with only replies has nothing to push. CodeRabbit can answer them with an approval, so wait up to 10 minutes for one. When none comes, report that every finding is answered and the approval is missing, and do not merge.
 

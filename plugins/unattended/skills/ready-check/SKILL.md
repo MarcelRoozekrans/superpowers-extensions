@@ -80,6 +80,7 @@ The issues are the plan, and the session gets one goal instead of a queue.
    - Claude Code is signed in, the folder is trusted and no MCP server waits for approval;
    - the permission mode never asks;
    - no uncommitted changes outside `.claude/`, and no other session in the folder;
+   - no open item, `queued` or `running`, in `.claude/unattended-queue.json`: the session would work that queue instead of the milestone. Ask the operator whether to finish the queue first or set it aside. To set it aside, rename the file to `.claude/unattended-queue.<date>.json`. To finish it first, show no goal, say to run this check again when the queue has no open item, and stop;
    - a remote, and working access to the code host and every service the issues need.
 3. Say which issues will be risky PRs under `review.md` of the `unattended` skill, since those wait for CodeRabbit. Put all gaps to the operator in one round, each with a recommended answer. Change nothing before the answer.
 4. Write the answers into the issues or the Spec, so the session reads them there, and re-run the failed checks. Leave out an issue that still fails, with every issue that depends on it.

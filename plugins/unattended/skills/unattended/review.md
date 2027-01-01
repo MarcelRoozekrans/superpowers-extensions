@@ -29,13 +29,15 @@ When in doubt, it is risky.
 
 | PR | Repo CodeRabbit reviews | Other repo |
 |----|-------------------------|------------|
-| Risky | Independent review, then `coderabbit-merge` until CodeRabbit approves the current head, then `ci-watch` Merge | Independent review, then `ci-watch` Wait and Merge |
+| Risky | Independent review, then `coderabbit-merge` until CodeRabbit approves the current head, then `ci-watch` Wait and Merge | Independent review, then `ci-watch` Wait and Merge |
 | Not risky | Independent review, then `ci-watch` Wait and Merge. Do not request or wait for CodeRabbit | Independent review, then `ci-watch` Wait and Merge |
+
+On a risky PR, CodeRabbit's approval must be for the head that is merged, so every new commit needs a new one. A new commit needs a new independent review too, also a fix for red CI, unless it only brings the branch up to date without a conflict.
 
 For a PR that is not risky, the `CodeRabbit` check is not part of the CI that `ci-watch` waits for, whether it is running, failed or missing, unless the base branch requires it. Look at the checks by name and end the wait once every other one has finished. Right before the merge, look once at what CodeRabbit has posted:
 
 - Nothing, or only a notice: merge.
-- Open findings without requested changes: handle them with the Fix loop of `coderabbit-merge`, but request no review. After a fix, step 4 applies.
+- Open findings without requested changes: handle them with the Fix loop of `coderabbit-merge`, but request no review and wait for no approval. After a fix, step 4 applies. Then go back to `ci-watch` Wait and Merge.
 - Requested changes that still stand: only CodeRabbit can lift them, so from here the PR follows `coderabbit-merge` until it approves, as a risky PR does.
 
 A stricter merge rule in the prompt or the repo wins.
