@@ -26,7 +26,8 @@ outside the operator's own repos, deleting data, a new public API or breaking
 change, a step the design marks as needing the operator.
 
 The item's own PR is not on this list. Merge it through `ci-watch` Merge when
-its CI is green and the Merge stage allows it.
+its CI is green, it is reviewed as the `unattended` skill's `review.md` says and
+the Merge stage allows it.
 
 Parking means writing the question and moving on to the next item. In queue
 mode, write it into `.claude/unattended-run.md` and set the item's `status` to

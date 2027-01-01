@@ -81,14 +81,14 @@ The issues are the plan, and the session gets one goal instead of a queue.
    - the permission mode never asks;
    - no uncommitted changes outside `.claude/`, and no other session in the folder;
    - a remote, and working access to the code host and every service the issues need.
-3. Put all gaps to the operator in one round, each with a recommended answer. Change nothing before the answer.
+3. Say which issues will be risky PRs under `review.md` of the `unattended` skill, since those wait for CodeRabbit. Put all gaps to the operator in one round, each with a recommended answer. Change nothing before the answer.
 4. Write the answers into the issues or the Spec, so the session reads them there, and re-run the failed checks. Leave out an issue that still fails, with every issue that depends on it.
 5. Show the goal, at most 4,000 characters, and wait for the go-ahead. The session starts with `SUPERPOWERS_UNATTENDED=1`, so nothing in it can ask, and needs the plugins `unattended`, `ci-watch` and, in a repo CodeRabbit reviews, `coderabbit-merge`.
 
 ```text
 /goal <milestone> is finished: <issues> are each closed by a merged pull request, or have a comment that says exactly what blocks them, and a final summary is posted.
 Read first: <repo rules, Spec>. Order: <issues>, one branch and one pull request each.
-Per issue: meet every Acceptance line, run Verify and show the result, review your own diff, merge when <merge rule>.
+Per issue: meet every Acceptance line, run Verify and show the result, have a fresh subagent review the diff, merge as the unattended skill's review.md says<, or a stricter merge rule>.
 Limits: <what it never does, what stays with the operator>.
 Never ask anything. Decide inside the Spec. Leave out what goes beyond it, record it in the issue and go on.
 Report to <channel>: issue started, merged, blocked, final summary.

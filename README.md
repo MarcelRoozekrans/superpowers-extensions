@@ -631,7 +631,7 @@ Run `ready-check` first. For a project with `docs/planning/`, it takes the non-c
 SUPERPOWERS_UNATTENDED=1 claude -p "Run the unattended queue: <goal>"
 ```
 
-For a GitHub milestone, `ready-check` reads the issues, their Specs and the code, checks the machine, asks about every gap in one round and writes the answers into the issues. It then shows a `/goal` to start the session with, also with `SUPERPOWERS_UNATTENDED=1`. The run opens one PR per issue, merges it once CI is green and, in a repo CodeRabbit reviews, CodeRabbit has approved, and comments `Blocked:` on an issue it cannot finish. It never merges a release PR.
+For a GitHub milestone, `ready-check` reads the issues, their Specs and the code, checks the machine, asks about every gap in one round and writes the answers into the issues. It then shows a `/goal` to start the session with, also with `SUPERPOWERS_UNATTENDED=1`. The run opens one PR per issue, has a fresh subagent review it and merges it once CI is green. A risky PR, one that touches sign-in, keys or code that controls a machine, also waits for CodeRabbit's approval in a repo CodeRabbit reviews. The run comments `Blocked:` on an issue it cannot finish. It never merges a release PR.
 
 A `claude -p` run cannot answer permission prompts. Allow file edits, git, gh and the plan's check commands in a `permissions.allow` list in the project's `.claude/settings.json`. Use `--permission-mode bypassPermissions` only inside a throwaway container or VM.
 
@@ -709,7 +709,7 @@ CodeRabbit posts a real GitHub approval only when `.coderabbit.yaml` sets `revie
 
 ### Prerequisites
 
-An authenticated `gh` locally, or the GitHub MCP tools in cloud sessions. In an unattended run it handles only the run's own PRs.
+An authenticated `gh` locally, or the GitHub MCP tools in cloud sessions. In an unattended run it handles only the run's own PRs, and only the risky ones wait for CodeRabbit's approval.
 
 ## UI Workflow Skill
 

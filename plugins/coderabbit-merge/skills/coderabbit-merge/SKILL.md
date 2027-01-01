@@ -7,7 +7,7 @@ description: Use when asked to "merge when CodeRabbit approves", "wait for CodeR
 
 CodeRabbit reviews the PR. This skill waits for that review, treats its findings as review feedback to check and fix, and, when a merge was asked for, merges through `ci-watch` once CodeRabbit has approved the current head commit and CI is green. In an unattended run (`SUPERPOWERS_UNATTENDED=1`) the run's own item or issue PR counts as asked for. Where a step says stop, report or put it to the operator, return "rules not met: CodeRabbit" with the state and the open findings to the `unattended` skill instead.
 
-`ci-watch` alone would merge with `--admin` while CodeRabbit is still reviewing or has findings open. In a repo CodeRabbit reviews, this skill runs first, and `ci-watch`'s Merge stage does the merge.
+`ci-watch` alone would merge with `--admin` while CodeRabbit is still reviewing or has findings open. In a repo CodeRabbit reviews, this skill runs first, and `ci-watch`'s Merge stage does the merge. The one exception is an unattended run's own PR that the `unattended` skill's `review.md` calls not risky: it merges on an independent review and green CI, and uses only the Fix loop here, for findings already posted.
 
 ## Gather
 
@@ -99,7 +99,7 @@ Only when a merge was asked for this PR, the state is `approved` and CI is green
 ## Never
 
 - Resolve a thread without a fix or a reply.
-- Merge on a stale or missing approval, or because there are no findings.
+- Merge on a stale or missing approval, or because there are no findings, except for the not risky PRs of an unattended run named at the top.
 - Merge a PR nobody asked to merge.
 - Dismiss findings unread.
 - Bypass any rule here, or merge a release PR.
