@@ -1,12 +1,12 @@
 # Question review
 
-The first review round of a risky PR. Reviewers who look for defects stop after a few. Here one subagent writes down everything that has to be checked, others answer each question from the code, and one more checks what they found.
+The first review round of a risky PR. Reviewers who look for defects stop after a few. Here one subagent writes down everything that has to be checked, others answer each question from the code, one reviews it freely next to them, and one more checks what they all found.
 
 Every subagent is fresh, did not write the code, changes nothing and gets what step 1 of [Independent review](review.md#independent-review) gives, without the focus. Give each only its own section below, and a file in a temporary folder to write its JSON to. Use a mid-size model, such as Claude Sonnet.
 
 1. One subagent with [Ask](#ask). When it gives no usable list, use the three focuses of `review.md` instead.
-2. Split the list in three, in order. Three subagents in parallel with [Answer](#answer), each with one part. With permission for the [second opinion](review.md#second-opinion), run it next to them with the whole list. A question that nobody answered, or that stays `open` for all, goes to a fresh subagent once; after that, settle it yourself or write it under `## Review`.
-3. Number all findings in one list, also those of the second opinion. One subagent with [Check](#check).
+2. Split the list in three, in order. Three subagents in parallel with [Answer](#answer), each with one part, and next to them one with [Plain review](#plain-review), which does not get the questions. With permission for the [second opinion](review.md#second-opinion), run it next to them with the whole list. A question that nobody answered, or that stays `open` for all, goes to a fresh subagent once; after that, settle it yourself or write it under `## Review`.
+3. Number all findings in one list, also those of the plain review and the second opinion. One subagent with [Check](#check).
 4. Treat the `fix` ones as step 3 of Independent review says. Look at each `drop` and `note` yourself: move it to `fix` when the reason does not hold in the code. Fix a note too when it takes a line or two.
 5. Under `## Review`, write the number of questions, each `fix` with what was done about it, and the notes that stay, one line each in a collapsed block.
 
@@ -44,6 +44,12 @@ Add any other defect you see on the way. Put questions with the same cause in on
 
 Write JSON: `{"answers":[{"id":1,"answer":"holds|breaks|open","why":"one line with file and line"}],"findings":[{"id":1,"file":"path","line":123,"severity":"major|minor","title":"one line","sequence":"step by step","fix":"one line"}]}`. An extra defect has `"id":null`.
 
+## Plain review
+
+Review the change as you would for a colleague: what would you want fixed before it is merged? Read every changed line against what was there before. For each changed call, open the thing that is called. Report only what you are sure of and can explain. No style, no wishes, no hardening. Few good comments are better than many.
+
+Write a JSON array, the most important first: `[{"file":"path","line":123,"severity":"major|minor","title":"one line","sequence":"step by step","fix":"one line"}]`
+
 ## Check
 
 You get the findings of several reviewers. Some saw only a part of the repository, so they can be wrong about code they did not see.
@@ -55,4 +61,4 @@ You get the findings of several reviewers. Some saw only a part of the repositor
    - `note`: true, but it takes someone who works against the system or a setup that nobody would choose, or nothing goes wrong: a test that could be sharper, wording, hardening. Say which.
 4. A `fix` is `major` when work, data, access or a running process is lost, or when a main promise of the change fails. Otherwise it is `minor`.
 
-Write a JSON array, the most important first: `[{"from":[1,7],"place":"fix|note|drop","severity":"major|minor","title":"one line","why":"one line with file and line"}]`. Every number appears once.
+Write a JSON array, the most important first, and among equals what more reviewers reported: `[{"from":[1,7],"place":"fix|note|drop","severity":"major|minor","title":"one line","why":"one line with file and line"}]`. Every number appears once.

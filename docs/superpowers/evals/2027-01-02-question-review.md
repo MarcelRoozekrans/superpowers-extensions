@@ -36,13 +36,35 @@ Angelia.NET #108, 189 lines, at its first commit, with Claude only. 64 questions
 - CodeRabbit approved that first commit without a finding.
 - That next commit also fixed two defects that this review had missed. Both had a question, and both were answered `holds`, because it had not happened in 200 tries or because `tmux` does not do that. Hence the line that such an answer is not `holds`. With it, two fresh subagents with the same questions found both.
 
+## On a public test set
+
+CodeRabbit's list is not the truth, so the method also ran on [Code Review Bench](https://github.com/withmartian/code-review-benchmark): PRs of well-known projects with bugs that people verified, and the scores of CodeRabbit and other tools. One PR per source was picked at random. The one of Grafana was left out, because it changes 9,000 lines. That leaves six PRs with 21 bugs. Two blind judges matched the findings and agreed on every one.
+
+| | Bugs found, of 21 | Comments | Comments that match one |
+|---|---|---|---|
+| CodeRabbit | 8 | 31 | 26% |
+| Questions, ranked `fix` | 13 | 68 | 16% |
+| One plain review | 12 | 23 | 48% |
+| Questions and the plain review | 15 | not ranked together | |
+| Best tools on these six, Greptile v4 and Copilot v2 | 17 | 18 and 39 | |
+
+On the seven PRs of Angelia.NET it is the other way round. CodeRabbit had 36 findings there, 7 of them major. A blind judge gave the plain review 3 of them, 2 major, and the questions 29 with the notes, all 7 major. Those PRs had been reviewed by their own session first, so the plain bugs were gone. Hence both: the plain review next to the questions.
+
+Points that only one reviewer reported matched less often on the public set: 0 of 21 minor ones. On Angelia.NET the same filter would have dropped 5 real ones, so agreement only sets the order.
+
+- CodeRabbit's scores are of its version of January 2026. It has a new one since December 2026.
+- These PRs are old and public, so a model can have seen them.
+- On all 50 PRs CodeRabbit finds 62%, so these six are hard ones for it.
+- A comment that matches no known bug is not always wrong. The makers say that the list is incomplete.
+- The plain review was added after this result and not tested on new PRs together with the questions.
+
 ## Whether a session follows the steps
 
 Twelve cases, one fresh Sonnet agent with the text on `master` and one with the new text. Nothing was run.
 
 | Case | New text |
 |---|---|
-| Risky PR, no review yet | Judge, library source, one Ask, three Answer, one Check |
+| Risky PR, no review yet | Judge, library source, one Ask, three Answer, one Check. The plain review came later |
 | PR that is not risky | The three focuses, as before |
 | After a fix | One reviewer with all three focuses, no new questions |
 | No usable list of questions | The three focuses |
@@ -59,7 +81,7 @@ The last line was cleared up after the test. The text on `master` has the same o
 
 ## Cost
 
-About 900,000 tokens per PR, where three focused reviewers use about 520,000. It takes about 7 minutes, and 10 to 15 when the reviewers try things out. GPT cost $1.34 for two thirds of three PRs, so about $0.67 per PR. The script now refuses above $0.75 with questions.
+About 900,000 tokens per PR, and 125,000 to 185,000 for the plain review, where three focused reviewers use about 520,000. It takes about 7 minutes, and 10 to 15 when the reviewers try things out. GPT cost $1.34 for two thirds of three PRs, so about $0.67 per PR. The script now refuses above $0.75 with questions.
 
 ## Caveats
 

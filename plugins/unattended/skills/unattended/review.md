@@ -12,7 +12,7 @@ Run this first, on the PR's head. It decides whether the PR is risky and writes 
    - the walkthrough.
 2. The PR is risky when the judge or you call it risky. Neither overrules the other, and a risky PR stays risky. It is also risky when the judge cannot run, gives no clear verdict or did not read the whole diff.
 3. Check each line of the walkthrough against the diff, take out what the diff does not show, add a main change it misses, and put it in the PR body. Its risk line gives the outcome of step 2. Without a judge, write it yourself.
-4. Before the merge, when commits came after the head that was judged, or after the head of a walkthrough you wrote yourself: do steps 1 to 3 again on the current head, and bring the walkthrough, the outcome of step 2 and the verdict under `## Review` up to date. When the PR turns risky here, it needs what a risky PR needs.
+4. Before the merge, when commits came after the head that was judged, or after the head of a walkthrough you wrote yourself: do steps 1 to 3 again on the current head, and bring the walkthrough, the outcome of step 2 and the verdict under `## Review` up to date. When the PR turns risky here, it needs what a risky PR needs, and the [Second opinion](#second-opinion) runs now when it is allowed.
 
 ## Independent review
 
@@ -27,7 +27,7 @@ On a risky PR, [questions.md](questions.md) takes the place of steps 1 and 2 in 
 2. Ask each to follow every changed function to its callers and shared state, also in unchanged code, to check in the library's source what the changed code expects of a library, and to report real defects only. Each finding names the file, the severity, the sequence or input that goes wrong and a fix.
 3. Merge duplicates and treat the findings as in `superpowers:receiving-code-review`: check each one against the code, fix the genuine ones and note why the others are not. "Unlikely" is no reason to drop one; a step that does not hold is. When you doubt a step, try it out in a temporary folder outside the repo before you drop the finding. A finding that needs a choice follows the policy.
 4. After a fix, run the checks again, push once and have one fresh subagent review the new commits, with all three focuses. Three review rounds end it. In `ci-watch`'s Circle guard every pushed fix costs one round together with the review after it, and a review that leads to no push costs none. When the third round finds nothing major, fix its minor findings and have a fresh subagent check only that fix; that check is not a round. A fix for CodeRabbit or for red CI after the third round gets the same check. A genuine finding still open after that blocks the merge.
-5. Write a `## Review` section in the PR body: the reviewed head commit, each finding with what was done about it, and whether the PR is risky: the judge's verdict with its reason and deciding line, and yours when it differs.
+5. Write a `## Review` section in the PR body: the reviewed head commit, each finding with what was done about it, and whether the PR is risky: the judge's verdict with its reason and, when risky, the deciding line, and yours when it differs. Without a verdict, write what went wrong with the judge and that the PR counts as risky.
 
 The review holds only for the head commit it names. Bringing the branch up to date without a conflict keeps it valid; any other new commit needs step 4 above.
 
@@ -66,7 +66,7 @@ Judge the whole diff, not the title or the size. A PR is risky when it changes:
 - a CI or release workflow in what it does with secrets, permissions or publishing;
 - anything the prompt, the issue or the repo's rules call risky.
 
-Docs that only describe these things and tests that only use them do not count. When in doubt, it is risky.
+Docs that only describe these things and tests that only use them do not count. Agent instructions, such as `SKILL.md`, `AGENTS.md`, `CLAUDE.md` and prompts, are code and not docs. When in doubt, it is risky.
 
 ## Walkthrough
 
