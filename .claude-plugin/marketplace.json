@@ -242,6 +242,16 @@
       },
       "source": "./plugins/game-assets",
       "category": "workflow"
+    },
+    {
+      "name": "disciplines",
+      "description": "Four short build disciplines for any tool that reads Agent Skills: test first, find the cause, show that it works, and check review findings.",
+      "version": "1.36.0",
+      "author": {
+        "name": "Marcel Roozekrans"
+      },
+      "source": "./plugins/disciplines",
+      "category": "workflow"
     }
   ]
 }
