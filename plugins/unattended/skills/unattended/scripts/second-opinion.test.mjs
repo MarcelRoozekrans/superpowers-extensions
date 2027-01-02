@@ -58,7 +58,7 @@ async function api(t, { answer = '[]', pricing = { prompt: '0.000001', completio
     request.on('data', (d) => { body += d; });
     request.on('end', () => {
       calls.push({ url: request.url, key: request.headers.authorization, body: body && JSON.parse(body) });
-      if (request.url === '/models') { response.end(JSON.stringify({ data: [{ id: 'openai/gpt-6.2-sol-pro', pricing }] })); return; }
+      if (request.url === '/models') { response.end(JSON.stringify({ data: [{ id: 'openai/gpt-6.2-sol', pricing }] })); return; }
       const middle = Math.floor(answer.length / 2);
       const chunks = [answer.slice(0, middle), answer.slice(middle)].map((content) => ({ choices: [{ delta: { content } }] }));
       const last = error ? { error: { message: error } } : { choices: [], usage: { cost: 0.12 } };
@@ -233,6 +233,7 @@ test('a run with questions has a longer answer and a higher limit, and says what
   assert.equal(code, 0, err);
   assert.deepEqual([JSON.parse(out).findings, JSON.parse(out).unanswered], [[], [1]]);
   assert.equal(sent(calls)[0].body.max_tokens, 40_000);
+  assert.deepEqual(sent(calls)[0].body.reasoning, { effort: 'high' });
   assert.equal((await run(t, checkout(t), env, ['--questions', file, '--max-usd', '0.50'])).code, 3);
   writeFileSync(file, '[]');
   assert.equal((await run(t, checkout(t), env, ['--questions', file])).code, 2);

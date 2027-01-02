@@ -108,6 +108,23 @@ OpenCodeReview and other tools give their reviewer a checklist per language. Her
 - The files without a question were two project files. That each file gets one comes from the new line for it, not from the checklist.
 - One run per PR, on two PRs that were used before.
 
+## What the second opinion is best used for
+
+Three jobs were tried through OpenRouter, for $2.24 on top of the $1.34 of the earlier test with Pro.
+
+| Job | Model | Outcome |
+|---|---|---|
+| Review freely, asked for few good comments | GPT-6.2 Sol Pro | An empty list for the one PR that was tried, where there is a known bug |
+| Review freely, asked for 6 to 12 points | GPT-6.2 Sol, Gemini Helium, Kimi K3.2 Flash, DeepSeek V4.1 Flash | No known bug that Claude had missed, on four PRs of Code Review Bench |
+| Decide between `fix` and `note` | GPT-6.2 Sol | 7 of 13 bugs in 25 comments. Claude: the same 7 in 17 |
+| Answer the questions, two thirds of those of Angelia.NET #76, #77 and #91 | GPT-6.2 Sol Pro | 8 of CodeRabbit's 12 findings, 2 of them missed by Claude, for $1.34 |
+| The same questions | GPT-6.2 Sol, high effort | The same 8, for $0.86 |
+
+- So it answers the questions, with GPT-6.2 Sol at high effort. Pro counts its input three times and adds nothing here.
+- Kimi and DeepSeek cost a cent or less, but gave no answer within the limit in 4 of 8 calls, because they kept thinking.
+- The free review is only for when there are no questions. Its prompt now also asks for what the model doubts.
+- Two PRs of the set could not be sent, because the connector saw something in them that looks like a credential.
+
 ## Whether a session follows the steps
 
 Twelve cases, one fresh Sonnet agent with the text on `master` and one with the new text. Nothing was run.
