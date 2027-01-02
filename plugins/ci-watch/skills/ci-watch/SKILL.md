@@ -9,7 +9,7 @@ description: Use when asked to "merge when green", "merge this once CI passes", 
 
 Let CI results drive the work. Three stages: **Wait**, **Merge**, **Release**. The hook starts Wait when a PR is opened. It never merges; a merge happens only when the operator asked for it for this PR, or for the run's own item PR in an unattended run.
 
-In an unattended run `ci-watch` never parks anything and never sets an item status. It returns an outcome (merged, red after three fix rounds, circling, timed out, no checks, rules not met, release PR, rules unreadable) and a reason to the `unattended` skill, whose queue step 8 or milestone step 6 decides what happens to the item.
+In an unattended run `ci-watch` never parks anything and never sets an item status. It returns an outcome (merged, red after three fix rounds, red from outside the branch, circling, timed out, no checks, rules not met, release PR, rules unreadable) and a reason to the `unattended` skill, whose queue step 8 or milestone step 6 decides what happens to the item.
 
 Credit: the merge flow is adapted from `merge-when-green` in [Devleaps/tempa-config-template](https://github.com/Devleaps/tempa-config-template) (MIT), without its Tempa MCP calls. See [NOTICE.md](NOTICE.md).
 
@@ -28,7 +28,7 @@ In a repo that CodeRabbit reviews, use the `coderabbit-merge` skill before the M
 
 Never use a `sleep` loop. In a cloud session follow the rules in the `subscription.created` event for handling PR events; do not restate or override them here.
 
-Limit: wait at most 60 minutes in total for one PR, counted from its first watch. The limit covers every later wait on the same PR and never restarts: a fix push, a branch update or a resolved conflict does not give the PR a new 60 minutes. Only the time `coderabbit-merge` spends waiting out a rate-limit reply does not count. A repo can set its own in `docs/planning/CONVENTIONS.md` as `**CI timeout:** <minutes>`. The value is a positive integer: a bare number such as `120` means that many minutes, and `60 (defaulted)`, as `init-conventions` records it, means 60. A configured value is a total for the PR too. Give each watch a timeout of 10 minutes or the time left of the PR's limit, whichever is shorter, so no watch runs past the limit. When the limit passes, stop waiting, check the [Circle guard](#circle-guard) once more and return "circling" when it fires. Otherwise report which checks are still pending. When unattended, return "timed out" with those checks as the reason. For the subscription mechanism, also schedule one fallback wakeup at the limit, with `ScheduleWakeup` or `send_later`, whichever the session has, so a check that never reports cannot hang the session. It fires once.
+Limit: wait at most 60 minutes in total for one PR, counted from its first watch. The limit covers every later wait on the same PR and never restarts: a fix push, a branch update or a resolved conflict does not give the PR a new 60 minutes. Only the time `coderabbit-merge` spends waiting out a rate-limit reply does not count. A repo can set its own in `docs/planning/CONVENTIONS.md` as `**CI timeout:** <minutes>`. The value is a positive integer: a bare number such as `120` means that many minutes, and `60 (defaulted)`, as `init-conventions` records it, means 60. A configured value is a total for the PR too. Give each watch a timeout of 10 minutes or the time left of the PR's limit, whichever is shorter, so no watch runs past the limit. When the limit passes, stop waiting, check the [Circle guard](#circle-guard) once more and return "circling" when it fires. Otherwise report which checks are still pending and which are red or have not passed again since they were red. When unattended, return "timed out" with those checks as the reason. For the subscription mechanism, also schedule one fallback wakeup at the limit, with `ScheduleWakeup` or `send_later`, whichever the session has, so a check that never reports cannot hang the session. It fires once.
 
 Outcomes:
 
@@ -45,7 +45,7 @@ Outcomes:
 3. Fix the cause, with `superpowers:systematic-debugging`. Show the same command passing, then commit and push.
 4. Wait again.
 
-Three failed fix rounds on the same PR end the loop, and the [Circle guard](#circle-guard) can end it sooner: report with the failure attached. When unattended, return "red after three fix rounds" with the failure; the `unattended` skill parks the item. A failure clearly not caused by the branch, such as an outage or a flaky external service, is reported. Never re-run a check until it turns green.
+Three failed fix rounds on the same PR end the loop, and the [Circle guard](#circle-guard) can end it sooner: report with the failure attached. When unattended, return "red after three fix rounds" with the failure; the `unattended` skill parks the item. A failure clearly not caused by the branch, such as an outage or a flaky external service, is reported; when unattended, return "red from outside the branch" with the failure. Never re-run a check until it turns green.
 
 ## Circle guard
 
@@ -56,7 +56,7 @@ Stop instead of starting a fifth round. Stop at once, with rounds left, when a r
 - the same check fails again after a fix, with the same first relevant log lines;
 - a review finding comes back after a fix pushed for it.
 
-When it stops, report each round with its cause and what is still failing or open. Unattended: return "circling", with the rounds and anything still red as the reason. Never start another round to try once more.
+When it stops, report each round with its cause and what is still failing or open. Unattended: return "circling", with the rounds and every check that is red or has not passed again since it was red as the reason. Never start another round to try once more.
 
 ## Merge
 
