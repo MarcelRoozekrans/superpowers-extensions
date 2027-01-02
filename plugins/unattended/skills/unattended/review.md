@@ -12,7 +12,7 @@ Run this first, on the PR's head. It decides whether the PR is risky and writes 
    - the walkthrough.
 2. The PR is risky when the judge or you call it risky. Neither overrules the other, and a risky PR stays risky. It is also risky when the judge cannot run, gives no clear verdict or did not read the whole diff.
 3. Check each line of the walkthrough against the diff, take out what the diff does not show, add a main change it misses, and put it in the PR body. Its risk line gives the outcome of step 2. Without a judge, write it yourself.
-4. Before the merge, when commits came after the head that was judged, or after the head of a walkthrough you wrote yourself: do steps 1 to 3 again on the current head, and bring the walkthrough, the outcome of step 2 and the verdict under `## Review` up to date. When the PR turns risky here, it needs what a risky PR needs, and the [Second opinion](#second-opinion) runs now when it is allowed.
+4. Before the merge, when commits came after the head that was judged, or after the head of a walkthrough you wrote yourself: do steps 1 to 3 again on the current head, and bring the walkthrough, the outcome of step 2 and the verdict under `## Review` up to date. When the PR turns risky here, it needs what a risky PR needs, and the [Second opinion](#second-opinion) runs now when it is allowed, with the PR's head checked out.
 
 ## Independent review
 
