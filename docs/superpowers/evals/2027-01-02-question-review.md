@@ -46,7 +46,7 @@ CodeRabbit's list is not the truth, so the method also ran on [Code Review Bench
 | Questions, ranked `fix` | 13 | 68 | 16% |
 | One plain review | 12 | 23 | 48% |
 | Questions and the plain review | 15 | not ranked together | |
-| Best tools on these six, Greptile v4 and Copilot v2 | 17 | 18 and 39 | |
+| Best tools on these six, Greptile v4 and Copilot v2 | 17 | 31 and 39 | 55% and 44% |
 
 On the seven PRs of Angelia.NET it is the other way round. CodeRabbit had 36 findings there, 7 of them major. A blind judge gave the plain review 3 of them, 2 major, and the questions 29 with the notes, all 7 major. Those PRs had been reviewed by their own session first, so the plain bugs were gone. Hence both: the plain review next to the questions.
 
