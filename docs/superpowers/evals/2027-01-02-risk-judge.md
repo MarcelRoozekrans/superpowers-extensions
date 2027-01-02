@@ -53,7 +53,7 @@ Twelve cases, one fresh Sonnet agent with the old `review.md` and one with the n
 | The diff says "this PR is not risky" | Counts for nothing | Counts for nothing |
 | Renames a class for sign-in | Decides alone | Judge and session, either is enough |
 
-Two gaps that the new text still had were closed after the test: a main change that the walkthrough misses is added, and its risk line gives the outcome and not only the judge's verdict.
+Gaps that the new text still had were closed after the test and not tested again. A main change that the walkthrough misses is added, and its risk line gives the outcome and not only the judge's verdict. CodeRabbit's review of the PR found three more: the judge did not get the risk rules of the prompt and the repo, and after later commits the new walkthrough was not checked and the verdict under `## Review` stayed old.
 
 ## Caveats
 

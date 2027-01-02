@@ -6,13 +6,13 @@ Every PR the run merges gets an independent review first. A risky PR also needs 
 
 Run this first, on the PR's head. It decides whether the PR is risky and writes the walkthrough in its body.
 
-1. Start one fresh subagent, on a mid-size model, such as Claude Sonnet. The smallest judges the risk as well, but gets the walkthrough wrong. Give it only the PR title, the issue or plan, the diff against the base, and [Risky or not](#risky-or-not) and [Walkthrough](#walkthrough) below. Leave out your own view of the risk. It looks for no bugs, changes nothing and returns:
+1. Start one fresh subagent, on a mid-size model, such as Claude Sonnet. The smallest judges the risk as well, but gets the walkthrough wrong. Give it only the PR title, the issue or plan, the diff against the base, [Risky or not](#risky-or-not) and [Walkthrough](#walkthrough) below, and what the prompt and the repo's rules call risky. Leave out your own view of the risk. It looks for no bugs, changes nothing and returns:
    - `risky` or `not risky`, the reason in one line, and the changed line that decides it;
    - whether it read the whole diff;
    - the walkthrough.
 2. The PR is risky when the judge or you call it risky. Neither overrules the other, and a risky PR stays risky. It is also risky when the judge cannot run, gives no clear verdict or did not read the whole diff.
 3. Check each line of the walkthrough against the diff, take out what the diff does not show, add a main change it misses, and put it in the PR body. Its risk line gives the outcome of step 2. Without a judge, write it yourself.
-4. Before the merge, when commits came after the judge's head: run a fresh judge on the current head and replace the walkthrough. When the PR turns risky here, it needs what a risky PR needs.
+4. Before the merge, when commits came after the head that was judged, or after the head of a walkthrough you wrote yourself: do steps 1 to 3 again on the current head, and bring the walkthrough and the verdict under `## Review` up to date. When the PR turns risky here, it needs what a risky PR needs.
 
 ## Independent review
 
