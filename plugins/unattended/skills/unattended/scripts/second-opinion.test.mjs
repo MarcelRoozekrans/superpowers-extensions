@@ -6,7 +6,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, rmSync } from 'node
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildPackage, findCredential, parseFindings, estimate } from './second-opinion.mjs';
+import { buildPackage, findCredential, parseFindings, parseAnswers, parseQuestions, estimate } from './second-opinion.mjs';
 
 const script = join(dirname(fileURLToPath(import.meta.url)), 'second-opinion.mjs');
 const KEY = 'test-key-that-must-not-show';
@@ -58,7 +58,7 @@ async function api(t, { answer = '[]', pricing = { prompt: '0.000001', completio
     request.on('data', (d) => { body += d; });
     request.on('end', () => {
       calls.push({ url: request.url, key: request.headers.authorization, body: body && JSON.parse(body) });
-      if (request.url === '/models') { response.end(JSON.stringify({ data: [{ id: 'openai/gpt-6.2-sol-pro', pricing }] })); return; }
+      if (request.url === '/models') { response.end(JSON.stringify({ data: [{ id: 'openai/gpt-6.2-sol', pricing }] })); return; }
       const middle = Math.floor(answer.length / 2);
       const chunks = [answer.slice(0, middle), answer.slice(middle)].map((content) => ({ choices: [{ delta: { content } }] }));
       const last = error ? { error: { message: error } } : { choices: [], usage: { cost: 0.12 } };
@@ -200,4 +200,50 @@ test('nothing is sent above the limit, without a price, with a credential, witho
   assert.ok(!(odd.out + odd.err).includes(KEY));
   assert.equal((await run(t, checkout(t), { ...cheap.env, OPENROUTER_API_KEY: '' }, ['--dry-run'])).code, 0);
   assert.deepEqual([...cheap.calls, ...dear.calls, ...free.calls].filter((c) => c.url !== '/models' || c.key), []);
+});
+
+const QUESTIONS = [{ id: 1, file: 'src/Machine.cs', line: 1, question: 'What if added is never set?' }, { id: 2, file: 'src/Machine.cs', line: 1, question: 'Who ends it?' }];
+
+test('questions go into the package with their own prompt', (t) => {
+  const { text } = build(checkout(t), { questions: QUESTIONS });
+  assert.match(text, /Answer every question/);
+  assert.match(text, /# Questions\n\n1\. src\/Machine\.cs:1 What if added is never set\?\n2\. /);
+  assert.ok(!build(checkout(t)).text.includes('# Questions'));
+});
+
+test('parseQuestions refuses what is not a list of questions', () => {
+  assert.equal(parseQuestions(JSON.stringify(QUESTIONS)).length, 2);
+  for (const bad of ['no', '[]', '{}', '[{"id":1}]', '[{"id":1,"question":" "}]', '[{"question":"x"}]', '[{"id":1,"question":"a"},{"id":"1","question":"b"}]', 'null', '[null]']) assert.throws(() => parseQuestions(bad), /Nothing was sent/, bad);
+});
+
+test('parseAnswers names every question without a real answer', () => {
+  const answer = (answers, findings = []) => JSON.stringify({ answers, findings });
+  assert.deepEqual(parseAnswers(answer([{ id: 1, answer: 'holds' }, { id: '2', answer: 'breaks' }], [{ id: 2, title: 'x' }]), QUESTIONS), { findings: [{ id: 2, title: 'x' }], unanswered: [] });
+  assert.deepEqual(parseAnswers(answer([{ id: 1, answer: 'maybe' }, null]), QUESTIONS).unanswered, [1, 2]);
+  for (const bad of ['[]', 'null', '{"findings":[]}']) assert.throws(() => parseAnswers(bad, QUESTIONS), /list of answers/, bad);
+  assert.throws(() => parseAnswers('{"answers":[]}', QUESTIONS), /list of findings/);
+});
+
+test('a run with questions has a longer answer and a higher limit, and says what was skipped', async (t) => {
+  const file = join(folder(t), 'questions.json');
+  writeFileSync(file, JSON.stringify(QUESTIONS));
+  // 40,000 tokens of answer cost $0.60 here: above the limit of a free review, below that of questions.
+  const { calls, env } = await api(t, { answer: '{"answers":[{"id":2,"answer":"open"}],"findings":[]}', pricing: { prompt: '0', completion: '0.000015' } });
+  const { code, out, err } = await run(t, checkout(t), env, ['--questions', file]);
+  assert.equal(code, 0, err);
+  assert.deepEqual([JSON.parse(out).findings, JSON.parse(out).unanswered], [[], [1]]);
+  assert.equal(sent(calls)[0].body.max_tokens, 40_000);
+  assert.deepEqual(sent(calls)[0].body.reasoning, { effort: 'high' });
+  assert.equal((await run(t, checkout(t), env, ['--questions', file, '--max-usd', '0.50'])).code, 3);
+  writeFileSync(file, '[]');
+  assert.equal((await run(t, checkout(t), env, ['--questions', file])).code, 2);
+  assert.equal(sent(calls).length, 1);
+});
+
+test('a credential in a question is not sent', async (t) => {
+  const file = join(folder(t), 'questions.json');
+  writeFileSync(file, JSON.stringify([{ id: 1, question: `Is ${TOKEN} logged?` }]));
+  const { calls, env } = await api(t);
+  assert.equal((await run(t, checkout(t), env, ['--questions', file])).code, 3);
+  assert.deepEqual(sent(calls), []);
 });
