@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.37.0](https://github.com/MarcelRoozekrans/superpowers-extensions/compare/superpowers-extensions-v1.36.0...superpowers-extensions-v1.37.0) (2027-01-02)
+
+
+### Features
+
+* **unattended:** judge the risk of a PR with a fresh subagent ([#227](https://github.com/MarcelRoozekrans/superpowers-extensions/issues/227)) ([d9f5127](https://github.com/MarcelRoozekrans/superpowers-extensions/commit/d9f5127ae7a86da4739ce0e3eb003023fa81616e))
+
 ## [1.36.0](https://github.com/MarcelRoozekrans/superpowers-extensions/compare/superpowers-extensions-v1.35.0...superpowers-extensions-v1.36.0) (2027-01-02)
 
 
