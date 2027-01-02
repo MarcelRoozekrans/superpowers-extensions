@@ -92,6 +92,22 @@ The one it lost is in code that the PR only moved. The line that moved code coun
 
 The reviewers had no library source here. ReviewBench made its labels with a model and had people correct them.
 
+## A checklist per language
+
+OpenCodeReview and other tools give their reviewer a checklist per language. Here it is a file of its own in `checklists/`, which only the subagent that writes the questions reads, so the session does not carry it. FileHorizon #19 and SentenceStudio #72 ran again with the one for C#. The old and the new findings were ranked with the same present text.
+
+| Both PRs together | Without checklist | With checklist |
+|---|---|---|
+| Questions | 133 | 126 |
+| Changed files without a question, of 27 | 2 | 0 |
+| Ranked `fix` | 7 | 7 |
+| Known findings of medium or high severity, of 14, in `fix` | 3 | 3 |
+| The same with the notes | 9 | 12 |
+
+- So it shows no clear gain and no harm. Four of the findings that came extra are one problem that the .NET 10 SDK has solved already, and one that was found before is gone.
+- The files without a question were two project files. That each file gets one comes from the new line for it, not from the checklist.
+- One run per PR, on two PRs that were used before.
+
 ## Whether a session follows the steps
 
 Twelve cases, one fresh Sonnet agent with the text on `master` and one with the new text. Nothing was run.
