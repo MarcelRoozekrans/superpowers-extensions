@@ -21,6 +21,6 @@ Both subagents agreed in every row. A first version of the new text left the sta
 
 ## Caveats
 
-- Two small lines came after the last round, from a review of the diff, and are not tested: which checks to name when the Circle guard fires, and writing each red check to the run file.
+- Two small lines came after the last round, from a review of the diff, and are not tested: which checks to name when the Circle guard fires, and writing each red check to the run file and reading it back.
 - Still open in the text: whether a session may go on looking for a cause once the limit has passed. The item ends parked either way.
 - No session has run a queue with this text.
