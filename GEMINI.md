@@ -23,3 +23,7 @@
 @./plugins/ci-watch/skills/ci-watch/SKILL.md
 @./plugins/coderabbit-merge/skills/coderabbit-merge/SKILL.md
 @./plugins/game-assets/skills/game-assets/SKILL.md
+@./plugins/disciplines/skills/test-first/SKILL.md
+@./plugins/disciplines/skills/find-the-cause/SKILL.md
+@./plugins/disciplines/skills/show-it-works/SKILL.md
+@./plugins/disciplines/skills/check-findings/SKILL.md

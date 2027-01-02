@@ -21,11 +21,15 @@
 // every other file making the same promise. So this guard asserts the *claims*
 // too, and follows the promise rather than a path.
 //
+// It also checks that the skills in skillpack.json are portable, see
+// check-skillpack.mjs.
+//
 // Run: npm run check:conventions
 
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkSkillpack } from './check-skillpack.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -279,6 +283,10 @@ if (!existsSync(join(root, TEMPLATE))) {
   }
 }
 
+// ── 6. The skills in skillpack.json are portable ─────────────────────────────
+const skillpack = checkSkillpack(root);
+failures.push(...skillpack.failures);
+
 // ── Report ───────────────────────────────────────────────────────────────────
 function report() {
   if (failures.length === 0) {
@@ -289,7 +297,8 @@ function report() {
         `  every protocol-read field is produced by the conventions template\n` +
         `  ${others.length} other plugin(s) scanned, no literals; ${delegators.length} delegate to the protocol: ${delegators
           .map((p) => p.split('/')[1])
-          .join(', ') || 'none found'}`
+          .join(', ') || 'none found'}\n` +
+        `  ${skillpack.skills.length} portable skills in skillpack.json meet the format`
     );
     process.exit(0);
   }

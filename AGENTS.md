@@ -1,6 +1,6 @@
 # AGENTS.md: superpowers-extensions
 
-A marketplace of 23 skill plugins (25 skills) that extend the obra/superpowers suite. The skills are
+A marketplace of 24 skill plugins (29 skills) that extend the obra/superpowers suite. The skills are
 markdown, loaded by Claude Code, Cursor, Codex, Gemini, Copilot CLI and OpenCode. The only code is
 Node.js: repo guard scripts in `scripts/`, helper scripts inside some skills, and the session-start
 hook. What ships is what the manifests point at: `plugins/`, `hooks/`, and the manifest files at the
@@ -9,8 +9,12 @@ repo root.
 ## Layout
 
 - `plugins/<name>/skills/<skill>/SKILL.md` is the source of truth for a skill. A plugin may hold more
-  than one skill, for example `architecture-scan` and `unattended`.
-- Tests live next to the code they cover, as `plugins/*/skills/*/scripts/**/*.test.mjs`.
+  than one skill, for example `architecture-scan` and `unattended`. The skills of `disciplines` are
+  portable: only `name` and `description` as frontmatter, no file next to `SKILL.md`, and no tool of
+  one CLI or other skill in the text. `skillpack.json` lists the portable skills and
+  `check:conventions` checks them.
+- Tests live next to the code they cover, as `plugins/*/skills/*/scripts/**/*.test.mjs` and
+  `scripts/**/*.test.mjs`.
 - `docs/superpowers/specs`, `docs/superpowers/plans` and `docs/plans` are point-in-time records, and
   `docs/superpowers/evals` holds eval fixtures. Do not reformat them.
 - `plugins/ui-design-system/skills/ui-design-system/design-systems/` is vendored from
@@ -64,12 +68,12 @@ nonzero skip count and still exits 0, so a skip is not coverage. CI installs onl
   `check:registries` fails when they disagree. They are `package.json`, `package-lock.json`,
   `.release-please-manifest.json`, `CHANGELOG.md`, `gemini-extension.json`,
   `.cursor-plugin/plugin.json`, `.codex-plugin/plugin.json`, and `.claude-plugin/marketplace.json`
-  in 24 places: `$.version` and `$.plugins[i].version` for each of the 23 plugins. The per-plugin
+  in 25 places: `$.version` and `$.plugins[i].version` for each of the 24 plugins. The per-plugin
   `plugins/<name>/.claude-plugin/plugin.json` files carry no version.
 - The `extra-files` list in `release-please-config.json` is index-based: a plugin is only bumped when
   an entry for its index in `marketplace.json` exists. Append a new plugin to the end of `plugins[]`
   and add the next `$.plugins[n].version` entry. Inserting in the middle shifts the other plugins.
-- `hooks/session-start` carries a hard-coded skill list and the count "Twenty-five skills". The plugin
+- `hooks/session-start` carries a hard-coded skill list and the count "Twenty-nine skills". The plugin
   names are checked, the count wording is not, so update it by hand.
 - `check:conventions` fails when a plugin outside `project-orchestration` hard-codes a commit message
   or tag in its prose. Delegate to the Commit & Release Protocol in the project-orchestration skill.
