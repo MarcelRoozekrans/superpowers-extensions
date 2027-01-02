@@ -2,7 +2,7 @@
 
 Codex auto-discovers skills under `~/.agents/skills/`. Each plugin in this
 suite is a separate skill bundle, so installation is a clone followed by
-twenty-four symlinks (one per skill).
+twenty-nine symlinks (one per skill).
 
 ## Prerequisites
 
@@ -26,7 +26,7 @@ twenty-four symlinks (one per skill).
    REPO=~/.codex/superpowers-extensions
    for plugin in regression-test pre-push-review refactor-analysis decision-tracker \
                  roslyn-codelens-integration memorylens-integration project-orchestration \
-                 ui-workflow ui-design-system squad compress-memory logo-design context-budget anti-slop demo-video retro wizard upstream-issue architecture-scan unattended ci-watch coderabbit-merge; do
+                 ui-workflow ui-design-system squad compress-memory logo-design context-budget anti-slop demo-video retro wizard upstream-issue architecture-scan unattended ci-watch coderabbit-merge game-assets disciplines; do
      for skill in "$REPO/plugins/$plugin/skills/"*/; do
        ln -sfn "${skill%/}" "$HOME/.agents/skills/$(basename "$skill")"
      done
@@ -41,7 +41,7 @@ twenty-four symlinks (one per skill).
    $plugins = @(
      'regression-test', 'pre-push-review', 'refactor-analysis', 'decision-tracker',
      'roslyn-codelens-integration', 'memorylens-integration', 'project-orchestration',
-     'ui-workflow', 'ui-design-system', 'squad', 'compress-memory', 'logo-design', 'context-budget', 'anti-slop', 'demo-video', 'retro', 'wizard', 'upstream-issue', 'architecture-scan', 'unattended', 'ci-watch', 'coderabbit-merge'
+     'ui-workflow', 'ui-design-system', 'squad', 'compress-memory', 'logo-design', 'context-budget', 'anti-slop', 'demo-video', 'retro', 'wizard', 'upstream-issue', 'architecture-scan', 'unattended', 'ci-watch', 'coderabbit-merge', 'game-assets', 'disciplines'
    )
    foreach ($plugin in $plugins) {
      foreach ($skill in Get-ChildItem -Directory "$repo\plugins\$plugin\skills") {
@@ -56,10 +56,10 @@ twenty-four symlinks (one per skill).
 ## Verify
 
 ```bash
-ls -la ~/.agents/skills/ | grep -E '(regression-test|pre-push-review|refactor-analysis|decision-tracker|roslyn-codelens-integration|memorylens-integration|project-orchestration|ui-workflow|ui-design-system|squad|compress-memory|logo-design|context-budget|anti-slop|demo-video|retro|wizard|upstream-issue|architecture-scan|codebase-design|unattended|ready-check|ci-watch|coderabbit-merge)'
+ls -la ~/.agents/skills/ | grep -E '(regression-test|pre-push-review|refactor-analysis|decision-tracker|roslyn-codelens-integration|memorylens-integration|project-orchestration|ui-workflow|ui-design-system|squad|compress-memory|logo-design|context-budget|anti-slop|demo-video|retro|wizard|upstream-issue|architecture-scan|codebase-design|unattended|ready-check|ci-watch|coderabbit-merge|game-assets|test-first|find-the-cause|show-it-works|check-findings)'
 ```
 
-You should see twenty-four symlinks (or junctions on Windows), one per skill.
+You should see twenty-nine symlinks (or junctions on Windows), one per skill.
 
 ## Updating
 

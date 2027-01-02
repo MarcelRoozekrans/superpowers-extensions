@@ -33,7 +33,8 @@
     "unattended",
     "ci-watch",
     "coderabbit-merge",
-    "game-assets"
+    "game-assets",
+    "disciplines"
   ],
   "skills": "./plugins/"
 }

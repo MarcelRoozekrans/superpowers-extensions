@@ -53,15 +53,15 @@ for (const name of plugins) {
     }
   }
 
-  // A plugin has at least one skill named after it, and may carry more.
+  // A plugin has at least one skill. It is usually named after the plugin, but a
+  // plugin that bundles equal skills, such as disciplines, has none of that name.
   // Every skill folder needs a SKILL.md whose name matches its folder, and a
   // line in GEMINI.md, which has no manifest of its own to discover skills.
-  const mainSkill = `plugins/${name}/skills/${name}`;
-  if (!existsSync(join(root, mainSkill))) {
-    fail(mainSkill, `${name}: missing skills/${name}/ folder`);
-  }
   const skillsDir = `plugins/${name}/skills`;
   const skills = existsSync(join(root, skillsDir)) ? dirsIn(skillsDir).sort() : [];
+  if (skills.length === 0) {
+    fail(skillsDir, `${name}: has no skill folder`);
+  }
   for (const skill of skills) {
     const skillPath = `${skillsDir}/${skill}/SKILL.md`;
     if (!existsSync(join(root, skillPath))) {
@@ -78,6 +78,9 @@ for (const name of plugins) {
     if (!geminiMd.split(/\r?\n/).includes(`@./${skillPath}`)) {
       fail('GEMINI.md', `${name}/${skill}: missing the line @./${skillPath}`);
     }
+    if (!sessionStart.split(/\r?\n/).some((l) => l.startsWith(`- ${skill} `))) {
+      fail('hooks/session-start', `${name}/${skill}: missing from the SessionStart skill listing`);
+    }
     skillCount += 1;
   }
 
@@ -90,9 +93,6 @@ for (const name of plugins) {
 
   if (!pkg.scripts['install-plugins'].includes(`claude plugin install ${name}`)) {
     fail('package.json', `${name}: missing from the install-plugins script`);
-  }
-  if (!sessionStart.includes(name)) {
-    fail('hooks/session-start', `${name}: missing from the SessionStart skill listing`);
   }
   if (!new RegExp(`['"]${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['"]`).test(opencode)) {
     fail('.opencode/plugins/superpowers-extensions.js', `${name}: missing from the PLUGINS array`);

@@ -2,7 +2,7 @@
 
 [![GitHub Sponsors](https://img.shields.io/github/sponsors/MarcelRoozekrans?style=flat&logo=githubsponsors&color=ea4aaa&label=Sponsor)](https://github.com/sponsors/MarcelRoozekrans)
 
-Extension skills for the [superpowers](https://github.com/obra/superpowers) suite, providing quality gates, development workflow skills, and project lifecycle management for web application development. It includes twenty-three plugins with twenty-five skills:
+Extension skills for the [superpowers](https://github.com/obra/superpowers) suite, providing quality gates, development workflow skills, and project lifecycle management for web application development. It includes twenty-four plugins with twenty-nine skills:
 
 - **regression-test** -- Regression testing using the [Microsoft Playwright MCP server](https://github.com/microsoft/playwright-mcp), combining existing test suite execution with AI-powered visual and functional browser testing.
 - **pre-push-review** -- A structured branch review that diffs against the base branch and gates on plan adherence, code quality, commit hygiene, and regression testing, producing a PASS/FAIL verdict with a prioritized remediation plan on failure.
@@ -25,6 +25,7 @@ Extension skills for the [superpowers](https://github.com/obra/superpowers) suit
 - **unattended** -- Runs a queue of groomed plans or a GitHub milestone while no one is at the keyboard. Three hooks deny `AskUserQuestion`, stop the session from ending while an item is open, and inject a short policy that says which option to take and what to park. Every call made for you goes into a log that becomes the PR body. `ready-check` is the attended half: it checks each item and writes the queue, or checks a milestone and writes the goal.
 - **ci-watch** -- Waits for CI as an event, fixes red CI, merges a green PR when asked and follows the release. A hook starts the watch whenever a PR is opened, including PRs opened by upstream skills. Needs `gh` locally or the GitHub MCP tools in cloud sessions.
 - **coderabbit-merge** -- Waits for CodeRabbit, checks each finding against the code and fixes the genuine ones, then hands a CodeRabbit-approved, CI-green PR to `ci-watch` to merge. Needs `gh` locally or the GitHub MCP tools in cloud sessions.
+- **disciplines** -- Four short build disciplines that work in any tool that reads Agent Skills: `test-first` (a failing test before a change in behaviour), `find-the-cause` (the cause of a failure before the next code change), `show-it-works` (build and test output before calling work done) and `check-findings` (each review finding checked against the code). They need no other skill, tool or plugin.
 - **squad** -- Persistent AI agent teams (Lead, Backend Engineer, Frontend Engineer, Tester, Scribe) **dispatched as parallel `Task` subagents** during brainstorming and planning workflows. Each specialist runs in an isolated context window with its own charter and tier-1 history, so they cannot anchor on each other's reasoning. Per-role `history.md` files accumulate project-specific knowledge across sessions; tiered context lookup (semantic search → grep → recent history) keeps each subagent's prompt lean.
 
 ---
@@ -1017,7 +1018,7 @@ per harness; only how the harness loads them.
 | **OpenAI Codex CLI / App** | [`.codex-plugin/plugin.json`](.codex-plugin/plugin.json) + [`.codex/INSTALL.md`](.codex/INSTALL.md) | Clone-and-symlink each plugin into `~/.agents/skills/`; instructions and a copy-paste loop in [`.codex/INSTALL.md`](.codex/INSTALL.md) |
 | **Gemini CLI** | [`gemini-extension.json`](gemini-extension.json) + [`GEMINI.md`](GEMINI.md) | `GEMINI.md` lists each SKILL.md via `@./plugins/.../SKILL.md` import syntax |
 | **GitHub Copilot CLI** | Reuses [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) + [`.copilot-cli/INSTALL.md`](.copilot-cli/INSTALL.md) | `copilot plugin marketplace add MarcelRoozekrans/superpowers-extensions`, then install individual plugins |
-| **OpenCode.ai** | [`.opencode/plugins/superpowers-extensions.js`](.opencode/plugins/superpowers-extensions.js) | JS plugin registers all twenty-five skill paths via OpenCode's `config.skills.paths` array — no symlinks needed |
+| **OpenCode.ai** | [`.opencode/plugins/superpowers-extensions.js`](.opencode/plugins/superpowers-extensions.js) | JS plugin registers all twenty-nine skill paths via OpenCode's `config.skills.paths` array — no symlinks needed |
 
 The polymorphic [`hooks/session-start`](hooks/session-start) script
 detects which harness is running it via env vars (`CURSOR_PLUGIN_ROOT`,
@@ -1083,7 +1084,7 @@ The multi-provider mechanism here is adapted directly from
 [`obra/superpowers`](https://github.com/obra/superpowers) (MIT). Their
 session-start hook was the model for ours; their per-harness manifest
 pattern is what enables one shared markdown tree to load natively in
-each host. Differences: we are a marketplace of twenty-three plugins (versus
+each host. Differences: we are a marketplace of twenty-four plugins (versus
 their single-plugin layout), so our manifests target the suite at the
 repo root with skills resolved via `./plugins/`.
 
@@ -1125,6 +1126,8 @@ claude plugin install architecture-scan
 claude plugin install unattended
 claude plugin install ci-watch
 claude plugin install coderabbit-merge
+claude plugin install game-assets
+claude plugin install disciplines
 ```
 
 The regression-test plugin automatically configures the Playwright MCP server with `--caps=testing`. The pre-push-review plugin requires only git and no additional MCP servers for its core review.
@@ -1290,6 +1293,12 @@ xcopy /E /I plugins\coderabbit-merge\skills %USERPROFILE%\.claude\skills
 
 # macOS / Linux -- coderabbit-merge
 cp -r plugins/coderabbit-merge/skills/. ~/.claude/skills/
+
+# Windows -- disciplines
+xcopy /E /I plugins\disciplines\skills %USERPROFILE%\.claude\skills
+
+# macOS / Linux -- disciplines
+cp -r plugins/disciplines/skills/. ~/.claude/skills/
 ```
 
 **Note:** Some plugins require companion MCP servers. Install them separately:
@@ -1692,13 +1701,21 @@ superpowers-extensions/
 │   │       └── ci-watch/
 │   │           ├── SKILL.md                # Wait, Red CI, Merge and Release stages
 │   │           └── scripts/                # pr-opened hook, ci-watch.mjs and tests
-│   └── coderabbit-merge/                   # CodeRabbit-gated merge (22nd plugin, one skill)
+│   ├── coderabbit-merge/                   # CodeRabbit-gated merge (22nd plugin, one skill)
+│   │   ├── .claude-plugin/
+│   │   │   └── plugin.json
+│   │   └── skills/
+│   │       └── coderabbit-merge/
+│   │           ├── SKILL.md                # Gather, act on the state, fix loop and merge
+│   │           └── scripts/                # coderabbit.mjs and tests
+│   └── disciplines/                        # Portable build disciplines (four skills)
 │       ├── .claude-plugin/
 │       │   └── plugin.json
 │       └── skills/
-│           └── coderabbit-merge/
-│               ├── SKILL.md                # Gather, act on the state, fix loop and merge
-│               └── scripts/                # coderabbit.mjs and tests
+│           ├── test-first/SKILL.md
+│           ├── find-the-cause/SKILL.md
+│           ├── show-it-works/SKILL.md
+│           └── check-findings/SKILL.md
 └── docs/
     ├── planning/                           # Project lifecycle state (ROADMAP, MILESTONE, STATE, CONVENTIONS)
     └── plans/                              # Design documents and phase plans
@@ -1753,13 +1770,12 @@ so add the plugin and run it rather than working from this list by hand:
 | Where | What to add |
 |---|---|
 | `plugins/<name>/.claude-plugin/plugin.json` | Manifest whose `name` matches the directory |
-| `plugins/<name>/skills/<name>/SKILL.md` | Skill whose frontmatter `name` matches the directory |
-| `plugins/<name>/skills/<extra>/SKILL.md` | Only for a plugin with more than one skill: each extra skill folder needs its own `SKILL.md` whose frontmatter `name` matches that folder |
+| `plugins/<name>/skills/<skill>/SKILL.md` | At least one skill, usually named after the plugin. The frontmatter `name` of each matches its folder |
 | `GEMINI.md` | One `@./plugins/<name>/skills/<skill>/SKILL.md` line per skill |
 | `.claude-plugin/marketplace.json` | Entry with `source: ./plugins/<name>` and the current version |
 | `release-please-config.json` | An `extra-files` entry for `$.plugins[<index>].version` — this list is index-based, so a new plugin is never version-bumped until you add its index |
 | `package.json` | `claude plugin install <name>` in the `install-plugins` script |
-| `hooks/session-start` | A line in the skill listing injected at session start |
+| `hooks/session-start` | One line per skill, `- <skill>`, in the skill listing injected at session start |
 | `.opencode/plugins/superpowers-extensions.js` | The `PLUGINS` array |
 | `.cursor-plugin/plugin.json` + `.codex-plugin/plugin.json` | `keywords` |
 | `commitlint.config.js` | `scope-enum` — otherwise commits scoped to the plugin are rejected |

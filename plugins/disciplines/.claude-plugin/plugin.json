@@ -1,0 +1,15 @@
+{
+  "name": "disciplines",
+  "description": "Four short build disciplines that work in any tool that reads Agent Skills: test first, find the cause, show that it works, and check review findings.",
+  "author": {
+    "name": "Marcel Roozekrans"
+  },
+  "license": "MIT",
+  "keywords": [
+    "testing",
+    "debugging",
+    "verification",
+    "code-review",
+    "portable"
+  ]
+}
