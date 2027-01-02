@@ -17,7 +17,8 @@ import { parseArgs } from 'node:util';
 // Another address is for tests only, so the key never goes to another host.
 const TEST_API = process.env.SECOND_OPINION_TEST_URL;
 const API = TEST_API && /^http:\/\/127\.0\.0\.1:\d+$/.test(TEST_API) ? TEST_API : 'https://openrouter.ai/api/v1';
-const MAX_BYTES = 220_000; // for one request
+// For the code and text together. The headings and the list of at most 50 names that were left out come on top; the cost is estimated over everything.
+const MAX_BYTES = 220_000;
 const MAX_ANSWER = 25_000; // tokens, the reasoning included
 const TIME_LIMIT = 570_000;
 const CODE = new Set(['.cs', '.ts', '.tsx', '.js', '.mjs', '.py', '.sh', '.sql', '.razor']);
