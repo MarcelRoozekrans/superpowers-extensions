@@ -11,7 +11,7 @@ Fresh Sonnet subagents reviewed PRs #183, #192 and #196 as they were before Code
 | Three on each, with a checklist per kind of file | 7 of 9 |
 
 - **Checklist: dropped.** It told the subagents to walk every path, look for clashing rules and waits without an end. They did that without it.
-- **Three subagents: kept.** On #192 they also found that a time-out after a red check ends an item as `done`, so dependents stack on a broken branch. In both setups with three, two of them found it. The single one did not. It is not in CodeRabbit's list and still stands in `SKILL.md` of `unattended`.
+- **Three subagents: kept.** On #192 they also found that a time-out after a red check ends an item as `done`, so dependents stack on a broken branch. In both setups with three, two of them found it. The single one did not. It is not in CodeRabbit's list. `2027-01-02-red-check-parks.md` covers the fix.
 - All setups missed the same two minor findings: a null time stamp in a script, and an unclear default for a time limit.
 
 Caveats: one run each, a small yardstick, and matches judged by one session. The other findings were not checked. Each subagent cost 90,000 to 137,000 tokens.
