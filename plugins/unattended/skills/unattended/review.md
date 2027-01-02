@@ -12,7 +12,7 @@ Run this first, on the PR's head. It decides whether the PR is risky and writes 
    - the walkthrough.
 2. The PR is risky when the judge or you call it risky. Neither overrules the other, and a risky PR stays risky. It is also risky when the judge cannot run, gives no clear verdict or did not read the whole diff.
 3. Check each line of the walkthrough against the diff, take out what the diff does not show, add a main change it misses, and put it in the PR body. Its risk line gives the outcome of step 2. Without a judge, write it yourself.
-4. Before the merge, when commits came after the head that was judged, or after the head of a walkthrough you wrote yourself: do steps 1 to 3 again on the current head, and bring the walkthrough and the verdict under `## Review` up to date. When the PR turns risky here, it needs what a risky PR needs.
+4. Before the merge, when commits came after the head that was judged, or after the head of a walkthrough you wrote yourself: do steps 1 to 3 again on the current head, and bring the walkthrough, the outcome of step 2 and the verdict under `## Review` up to date. When the PR turns risky here, it needs what a risky PR needs.
 
 ## Independent review
 
@@ -27,7 +27,7 @@ Run this first, on the PR's head. It decides whether the PR is risky and writes 
 4. After a fix, run the checks again, push once and have one fresh subagent review the new commits, with all three focuses. Three review rounds end it. In `ci-watch`'s Circle guard every pushed fix costs one round together with the review after it, and a review that leads to no push costs none. When the third round finds nothing major, fix its minor findings and have a fresh subagent check only that fix; that check is not a round. A fix for CodeRabbit or for red CI after the third round gets the same check. A genuine finding still open after that blocks the merge.
 5. Write a `## Review` section in the PR body: the reviewed head commit, each finding with what was done about it, and whether the PR is risky: the judge's verdict with its reason and deciding line, and yours when it differs.
 
-The review holds only for the head commit it names. Bringing the branch up to date without a conflict keeps it valid; any other new commit needs step 4.
+The review holds only for the head commit it names. Bringing the branch up to date without a conflict keeps it valid; any other new commit needs step 4 above.
 
 When the session cannot start a subagent, its own look at the diff does not count. Treat the PR as risky. In a repo CodeRabbit reviews, its approval of the current head then takes the place of the independent review; say so under `## Review`. In any other repo, do not merge and return "rules not met: no independent review".
 
@@ -90,7 +90,7 @@ On a risky PR, CodeRabbit's approval must be for the head that is merged, so eve
 For a PR that is not risky, the `CodeRabbit` check is not part of the CI that `ci-watch` waits for, whether it is running, failed or missing, unless the base branch requires it. Look at the checks by name and end the wait once every other one has finished. Right before the merge, look once at what CodeRabbit has posted:
 
 - Nothing, or only a notice: merge.
-- Open findings without requested changes: handle them with the Fix loop of `coderabbit-merge`, but request no review and wait for no approval. After a fix, step 4 applies. Then go back to `ci-watch` Wait and Merge.
+- Open findings without requested changes: handle them with the Fix loop of `coderabbit-merge`, but request no review and wait for no approval. After a fix, step 4 of [Independent review](#independent-review) applies. Then go back to `ci-watch` Wait and Merge.
 - Requested changes that still stand: only CodeRabbit can lift them, so from here the PR follows `coderabbit-merge` until it approves, as a risky PR does.
 
 A stricter merge rule in the prompt or the repo wins.
