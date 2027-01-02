@@ -1754,9 +1754,9 @@ CI runs these checks, and they are worth running locally before pushing:
 ```bash
 npm run lint:md           # markdownlint — globs live in .markdownlint-cli2.jsonc
 npm run check:registries  # every plugin registered everywhere, counts match disk
-npm run check:conventions # no hard-coded commit messages or tags outside the protocol
+npm run check:conventions # no hard-coded commit messages or tags outside the protocol, portable skills meet the format
 npm run check:upstream    # the pinned obra/superpowers release still fits; needs network
-npm test                  # node --test over the plugin scripts
+npm test                  # node --test over the plugin scripts and the repo scripts
 ```
 
 Pull requests also run commitlint over their commits.
@@ -1779,6 +1779,10 @@ so add the plugin and run it rather than working from this list by hand:
 | `.opencode/plugins/superpowers-extensions.js` | The `PLUGINS` array |
 | `.cursor-plugin/plugin.json` + `.codex-plugin/plugin.json` | `keywords` |
 | `commitlint.config.js` | `scope-enum` — otherwise commits scoped to the plugin are rejected |
+
+### Portable skills
+
+[`skillpack.json`](skillpack.json) lists the skills that load unchanged in any tool that reads Agent Skills, so other tools can find them. `check:conventions` fails when a listed skill stops being portable: it is one `SKILL.md`, with a description of one line and at most 300 characters, and it names no tool of one CLI and no other skill of the pack.
 
 ### Design system catalog
 

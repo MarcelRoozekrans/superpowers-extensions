@@ -11,8 +11,10 @@ repo root.
 - `plugins/<name>/skills/<skill>/SKILL.md` is the source of truth for a skill. A plugin may hold more
   than one skill, for example `architecture-scan` and `unattended`. The skills of `disciplines` are
   portable: only `name` and `description` as frontmatter, no file next to `SKILL.md`, and no tool of
-  one CLI or other skill in the text.
-- Tests live next to the code they cover, as `plugins/*/skills/*/scripts/**/*.test.mjs`.
+  one CLI or other skill in the text. `skillpack.json` lists the portable skills and
+  `check:conventions` checks them.
+- Tests live next to the code they cover, as `plugins/*/skills/*/scripts/**/*.test.mjs` and
+  `scripts/**/*.test.mjs`.
 - `docs/superpowers/specs`, `docs/superpowers/plans` and `docs/plans` are point-in-time records, and
   `docs/superpowers/evals` holds eval fixtures. Do not reformat them.
 - `plugins/ui-design-system/skills/ui-design-system/design-systems/` is vendored from

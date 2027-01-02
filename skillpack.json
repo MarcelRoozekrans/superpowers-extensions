@@ -1,0 +1,10 @@
+{
+  "name": "superpowers-extensions",
+  "license": "MIT",
+  "skills": [
+    "plugins/disciplines/skills/test-first",
+    "plugins/disciplines/skills/find-the-cause",
+    "plugins/disciplines/skills/show-it-works",
+    "plugins/disciplines/skills/check-findings"
+  ]
+}
