@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.36.0](https://github.com/MarcelRoozekrans/superpowers-extensions/compare/superpowers-extensions-v1.35.0...superpowers-extensions-v1.36.0) (2027-01-02)
+
+
+### Features
+
+* **game-assets:** add skill that generates 2D game art in one style ([#206](https://github.com/MarcelRoozekrans/superpowers-extensions/issues/206)) ([d55b630](https://github.com/MarcelRoozekrans/superpowers-extensions/commit/d55b6305c587376ded637a298f81e86fda8bb09b))
+* **unattended:** second opinion, library source and tried-out findings in the review ([#217](https://github.com/MarcelRoozekrans/superpowers-extensions/issues/217)) ([add36aa](https://github.com/MarcelRoozekrans/superpowers-extensions/commit/add36aaaa357ccaba520d991cdbb54e75ff19cb3))
+* **unattended:** work through a GitHub milestone ([#215](https://github.com/MarcelRoozekrans/superpowers-extensions/issues/215)) ([58c4b0b](https://github.com/MarcelRoozekrans/superpowers-extensions/commit/58c4b0b4ee10797861282736f0ada704c904a28f))
+
+
+### Bug Fixes
+
+* **unattended:** let a late fix be checked after the third review round ([#216](https://github.com/MarcelRoozekrans/superpowers-extensions/issues/216)) ([05bfcc8](https://github.com/MarcelRoozekrans/superpowers-extensions/commit/05bfcc8285466bba9cae4fe9c4d4b42a8caf8cc2))
+* **unattended:** park an item when its red check has not passed again ([#220](https://github.com/MarcelRoozekrans/superpowers-extensions/issues/220)) ([602d162](https://github.com/MarcelRoozekrans/superpowers-extensions/commit/602d16213e37b17de3fb94d81595c3e0219c4cb8))
+
 ## [1.35.0](https://github.com/MarcelRoozekrans/superpowers-extensions/compare/superpowers-extensions-v1.34.0...superpowers-extensions-v1.35.0) (2026-12-08)
 
 
