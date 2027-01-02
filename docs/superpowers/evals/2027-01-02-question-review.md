@@ -56,7 +56,41 @@ Points that only one reviewer reported matched less often on the public set: 0 o
 - These PRs are old and public, so a model can have seen them.
 - On all 50 PRs CodeRabbit finds 62%, so these six are hard ones for it.
 - A comment that matches no known bug is not always wrong. The makers say that the list is incomplete.
-- The plain review was added after this result and not tested on new PRs together with the questions.
+- The plain review was added after this result. The next section tests both together.
+
+## Both together, and less noise
+
+Six new C# PRs of [ReviewBench](https://github.com/review-bench/ReviewBench), picked at random from the twelve of 100 to 1,500 changed lines: SentenceStudio #68 and #72, FileHorizon #19, figlet-comment-generator #32, TemplateDotNetLibrary #84 and BuildMark #137. The benchmark labels its known findings as good or bad. 29 good ones are of medium or high severity, with some written down more than once. Two blind judges matched them and differed on 1 of 107. The set has no scores of CodeRabbit.
+
+| | Medium and high, of 29 | High, of 7 | Comments |
+|---|---|---|---|
+| One plain review | 11 | 0 | 13 |
+| Questions and the plain review, `fix` | 19 | 3 | 46 |
+| The same with the notes | 22 | 3 | 132 |
+
+Four of the seven that are missed even with the notes are one problem, written down four times.
+
+Two fresh reviewers then judged the 46 `fix` ones in the code, without knowing where they came from:
+
+- 14 should be fixed before the merge, 31 are true but not worth holding the PR for, 1 is wrong. So the noise is in the ranking, not in the facts.
+- Much of it was already so before the change.
+- Of the 23 that one reviewer reported, 1 should be fixed. Of the 23 that two or more reported, 13.
+
+Two other texts for `fix` and `note` were tried on the same findings:
+
+- **Strict**, where anything in doubt is a note: 18 comments, but 12 of 29 and none of the high ones. It also moved a fake login that turns on when a setting is missing. Rejected.
+- **The present one**, written after seeing that. It was tested on the six PRs of the section above instead, with the plain review added and a new blind judge:
+
+| On the 21 bugs of Code Review Bench | Found | Comments | Comments that match one |
+|---|---|---|---|
+| CodeRabbit | 8 | 31 | 26% |
+| Questions, earlier text, `fix` | 13 | 68 | 18% |
+| Questions and the plain review, present text, `fix` | 12 | 47 | 23% |
+| The same with the notes | 15 | 112 | 12% |
+
+The one it lost is in code that the PR only moved. The line that moved code counts as changed was added after that and is not tested. The earlier judges gave 16% where this one gives 18%.
+
+The reviewers had no library source here. ReviewBench made its labels with a model and had people correct them.
 
 ## Whether a session follows the steps
 
@@ -81,7 +115,7 @@ The last line was cleared up after the test. The text on `master` has the same o
 
 ## Cost
 
-About 900,000 tokens per PR, and 125,000 to 185,000 for the plain review, where three focused reviewers use about 520,000. It takes about 7 minutes, and 10 to 15 when the reviewers try things out. GPT cost $1.34 for two thirds of three PRs, so about $0.67 per PR. The script now refuses above $0.75 with questions.
+About 900,000 tokens per PR, and 125,000 to 185,000 for the plain review. On the six C# PRs it was about 820,000 for both together. Three focused reviewers use about 520,000. It takes about 7 minutes, and 10 to 15 when the reviewers try things out. GPT cost $1.34 for two thirds of three PRs, so about $0.67 per PR. The script now refuses above $0.75 with questions.
 
 ## Caveats
 
